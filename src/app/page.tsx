@@ -18,15 +18,16 @@ export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background p-8">
       <div className="flex flex-col space-y-4">
-        {proofs.map((proof, index) => (
+        {proofs.map((proof) => (
           <div
             key={proof}
             onClick={() => handleClick(proof)}
             className={cn(
-              'flex w-80 cursor-pointer items-center justify-center rounded-lg border-4 border-foreground bg-accent text-3xl font-bold text-accent-foreground transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
+              'w-80 cursor-pointer rounded-lg border-4 border-foreground bg-accent text-3xl font-bold text-accent-foreground transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
               {
-                'h-80': expandedProof === proof,
-                'h-32': expandedProof !== proof,
+                'h-80 items-start justify-center pt-4': expandedProof === proof,
+                'h-32 flex items-center justify-center':
+                  expandedProof !== proof,
                 'hover:scale-105 active:scale-100': expandedProof !== proof,
               }
             )}
