@@ -123,7 +123,7 @@ export default function Home() {
             clearInterval(animationInterval.current);
         }
     };
-  }, [expandedProof, proofs, unlockedUpTo, unlockingAt]);
+  }, [expandedProof]);
 
 
   useEffect(() => {
@@ -139,7 +139,7 @@ export default function Home() {
           const proofIndex = proofs.findIndex(p => p.id === expandedProof);
           const newUnlockedLevel = proofIndex + 2;
           
-          setAnimatingLock(proofIndex + 1);
+          setAnimatingLock(newUnlockedLevel - 1);
           setTimeout(() => {
               setUnlockedUpTo(newUnlockedLevel);
               setAnimatingLock(null);
@@ -255,8 +255,8 @@ export default function Home() {
       <div className="flex flex-col space-y-4">
         {proofs.map((proof, index) => {
           const isLocked = index + 1 > unlockedUpTo;
-          const isAnimating = animatingLock === index;
-          const isUnlocking = timeRemaining !== null && index === unlockedUpTo;
+          const isAnimating = animatingLock === index + 1;
+          const isUnlocking = timeRemaining !== null && index === unlockedUpTo -1;
 
           return (
             <div
@@ -300,7 +300,7 @@ export default function Home() {
                 {isUnlocking ? (
                   <span>Unlocking in {formatTime(timeRemaining)}s</span>
                 ) : (
-                  !isLocked && proof.text
+                  isLocked ? '' : proof.text
                 )}
               </div>
 
@@ -361,3 +361,5 @@ export default function Home() {
     </main>
   );
 }
+
+    
