@@ -124,7 +124,7 @@ export default function Home() {
       Object.values(fadeIntervals.current).forEach(clearInterval);
       Object.values(animationIntervals.current).forEach(clearInterval);
     };
-  }, [proofs, unlockedUpTo, unlockingAt]);
+  }, []);
 
   // Effect for text animation and starting music
   useEffect(() => {
@@ -141,8 +141,7 @@ export default function Home() {
     if (expandedProofData.song && playingProof !== lastExpanded) {
       handlePlayPause(
         { stopPropagation: () => {} } as React.MouseEvent,
-        lastExpanded,
-        true
+        lastExpanded
       );
     }
 
@@ -275,17 +274,16 @@ export default function Home() {
 
   const handlePlayPause = (
     e: React.MouseEvent,
-    proofId: string,
-    isAutoplay: boolean = false
+    proofId: string
   ) => {
     e.stopPropagation();
   
     const audio = audioRefs.current[proofId];
     if (!audio) return;
   
-    // If the clicked song is already playing, stop it.
+    // If the clicked song is already playing, pause it.
     if (playingProof === proofId) {
-      stopAndResetAudio(proofId);
+      audio.pause();
       setPlayingProof(null);
       return;
     }
@@ -296,8 +294,6 @@ export default function Home() {
     }
   
     // Now, play the new song.
-    audio.volume = 0;
-    audio.currentTime = 0;
     audio.play().catch((error) => {
       if (error.name !== 'AbortError') {
         console.error('Audio playback failed:', error);
@@ -306,6 +302,7 @@ export default function Home() {
     setPlayingProof(proofId);
   
     // Fade in
+    audio.volume = 0;
     const fadeInDuration = 4; // seconds
     const step = 0.05;
     const intervalTime = fadeInDuration * 1000 * step;
