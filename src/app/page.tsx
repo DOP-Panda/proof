@@ -123,7 +123,7 @@ export default function Home() {
             clearInterval(animationInterval.current);
         }
     };
-  }, [expandedProof]);
+  }, [expandedProof, proofs, unlockedUpTo]);
 
 
   useEffect(() => {
@@ -361,5 +361,3 @@ export default function Home() {
     </main>
   );
 }
-
-    
