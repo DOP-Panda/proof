@@ -48,8 +48,6 @@ export default function Home() {
   const [animatingLock, setAnimatingLock] = useState<number | null>(null);
   const [unlockingAt, setUnlockingAt] = useState<number | null>(null);
   const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
-  const [musicFinishedProof, setMusicFinishedProof] = useState<string | null>(null);
-
 
   const audioRefs = useRef<Record<string, HTMLAudioElement>>({});
   const fadeIntervals = useRef<Record<string, NodeJS.Timeout>>({});
@@ -62,11 +60,20 @@ export default function Home() {
         const audio = new Audio(proof.song);
         audioRefs.current[proof.id] = audio;
 
-        audio.addEventListener('ended', () => {
+        const handleSongEnd = () => {
           setPlayingProof(null);
-          setMusicFinishedProof(proof.id);
           audio.volume = 1; // Reset volume for next playback
-        });
+          
+          const proofIndex = proofs.findIndex(p => p.id === proof.id);
+          const isLastProof = proofIndex >= proofs.length - 1;
+          
+          // Check if we should start the timer
+          if (!isLastProof && proofIndex + 2 > unlockedUpTo) {
+             setUnlockingAt(Date.now() + UNLOCK_DELAY);
+          }
+        };
+        
+        audio.addEventListener('ended', handleSongEnd);
 
         audio.addEventListener('timeupdate', () => {
           const fadeOutDuration = 3; // seconds
@@ -90,11 +97,13 @@ export default function Home() {
     return () => {
       Object.values(audioRefs.current).forEach(audio => {
         audio.pause();
+        // It's tricky to remove specific event listeners without storing their reference,
+        // but for this component's lifecycle, pausing is the most critical part.
       });
       Object.values(fadeIntervals.current).forEach(clearInterval);
       if(animationInterval.current) clearInterval(animationInterval.current);
     };
-  }, []);
+  }, [unlockedUpTo]); // Rerun when unlockedUpTo changes to ensure listeners have the correct state
 
   // Effect for text animation and starting music
   useEffect(() => {
@@ -113,7 +122,6 @@ export default function Home() {
 
       setIsAnimationComplete(false);
       setAnimatedText('');
-      setMusicFinishedProof(null);
 
       let charIndex = 0;
       animationInterval.current = setInterval(() => {
@@ -137,23 +145,22 @@ export default function Home() {
     };
   }, [expandedProof]);
 
-  // Effect to start unlock timer when music finishes or animation completes (for proofs without music)
+  // Effect to start unlock timer when animation completes (for proofs without music)
   useEffect(() => {
-      if (!expandedProof) return;
+      if (!expandedProof || !isAnimationComplete) return;
 
       const proofIndex = proofs.findIndex(p => p.id === expandedProof);
       const proofData = proofs[proofIndex];
       const isLastProof = proofIndex >= proofs.length - 1;
 
-      if (isLastProof || proofIndex + 2 > unlockedUpTo || unlockingAt) {
+      if (isLastProof || proofIndex + 2 > unlockedUpTo || unlockingAt || proofData.song) {
           return;
       }
       
-      // Start timer if music finished, or if animation is complete for a proof with no song
-      if (musicFinishedProof === expandedProof || (isAnimationComplete && !proofData.song)) {
-        setUnlockingAt(Date.now() + UNLOCK_DELAY);
-      }
-  }, [musicFinishedProof, isAnimationComplete, expandedProof, unlockedUpTo, unlockingAt]);
+      // Start timer if animation is complete for a proof with no song
+      setUnlockingAt(Date.now() + UNLOCK_DELAY);
+
+  }, [isAnimationComplete, expandedProof, unlockedUpTo, unlockingAt]);
 
   // Effect for the unlock timer countdown
   useEffect(() => {
@@ -187,7 +194,7 @@ export default function Home() {
         clearInterval(timerInterval);
       }
     };
-  }, [unlockingAt]);
+  }, [unlockingAt, expandedProof]);
 
 
   const stopAndResetAudio = (proofId: string) => {
