@@ -104,7 +104,7 @@ export default function Home() {
       if (!expandedProofData) return;
       
       // Autoplay music if available
-      if (expandedProofData.song && !playingProof) {
+      if (expandedProofData.song && playingProof !== expandedProof) {
         handlePlayPause({ stopPropagation: () => {} } as React.MouseEvent, expandedProof);
       }
 
