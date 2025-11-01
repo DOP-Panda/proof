@@ -30,38 +30,36 @@ export default function Home() {
 
   const [expandedProof, setExpandedProof] = useState<string | null>(null);
   const [playingProof, setPlayingProof] = useState<string | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
 
-  const audioRefs = useRef<{ [key: string]: HTMLAudioElement }>({});
+  const audioRefs = useRef<{[key: string]: HTMLAudioElement}>({});
 
   useEffect(() => {
-    proofs.forEach((proof) => {
-      if (proof.song && !audioRefs.current[proof.id]) {
+    proofs.forEach(proof => {
+      if (proof.song) {
         audioRefs.current[proof.id] = new Audio(proof.song);
         audioRefs.current[proof.id].loop = true;
       }
     });
 
     return () => {
-      // Cleanup audio on component unmount
-      Object.values(audioRefs.current).forEach((audio) => {
+      Object.values(audioRefs.current).forEach(audio => {
         audio.pause();
       });
     };
-  }, [proofs]);
+  }, []);
 
   const handleBoxClick = (proofId: string) => {
     if (expandedProof === proofId) {
-      // If collapsing the currently playing proof, stop the music.
-      if (playingProof === proofId && isPlaying) {
-        if (audioRefs.current[proofId]) {
-          audioRefs.current[proofId].pause();
-        }
-        setIsPlaying(false);
+      if (playingProof === proofId) {
+        audioRefs.current[proofId]?.pause();
         setPlayingProof(null);
       }
       setExpandedProof(null);
     } else {
+      if (playingProof) {
+        audioRefs.current[playingProof]?.pause();
+        setPlayingProof(null);
+      }
       setExpandedProof(proofId);
     }
   };
@@ -69,26 +67,18 @@ export default function Home() {
   const handlePlayPause = (e: React.MouseEvent, proofId: string) => {
     e.stopPropagation();
 
-    if (!audioRefs.current[proofId]) return;
+    const isCurrentlyPlaying = playingProof === proofId;
 
-    // If another track is playing, pause it.
-    if (playingProof && playingProof !== proofId) {
-      if (audioRefs.current[playingProof]) {
-        audioRefs.current[playingProof].pause();
-      }
+    // Pause currently playing audio if it's different from the clicked one
+    if (playingProof && !isCurrentlyPlaying) {
+      audioRefs.current[playingProof]?.pause();
     }
 
-    const targetAudio = audioRefs.current[proofId];
-
-    if (playingProof === proofId && isPlaying) {
-      // Pause the current track
-      targetAudio.pause();
-      setIsPlaying(false);
+    if (isCurrentlyPlaying) {
+      audioRefs.current[proofId]?.pause();
       setPlayingProof(null);
     } else {
-      // Play the new track
-      targetAudio.play();
-      setIsPlaying(true);
+      audioRefs.current[proofId]?.play();
       setPlayingProof(proofId);
     }
   };
@@ -143,7 +133,7 @@ export default function Home() {
                     onClick={(e) => handlePlayPause(e, proof.id)}
                     className="rounded-full bg-primary p-2 text-primary-foreground"
                   >
-                    {playingProof === proof.id && isPlaying ? (
+                    {playingProof === proof.id ? (
                       <Pause size={24} />
                     ) : (
                       <Play size={24} />
