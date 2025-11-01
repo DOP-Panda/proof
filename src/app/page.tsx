@@ -12,7 +12,7 @@ export default function Home() {
       text: 'Proof 1',
       song: '/music/tuhimara.mp3',
       longText:
-        'Do you remember how it all began — that day I posted a note on Instagram, and you replied, asking who that person was? That was the moment everything changed… October 7, 2024.',
+        '_Do you remember how it all began — that day I posted a note on Instagram, and you replied, asking who that person was? That was the moment everything changed… October 7, 2024.',
     },
     {
       id: 'proof2',
@@ -24,7 +24,7 @@ export default function Home() {
     {
       id: 'proof3',
       text: 'Proof 3',
-      song: '/music/zabtak.mp3',
+      song: '/music/rang.mp3',
       longText:
         '_Do you know why I chose you, not because it was easy, but because even if I lost everything in the process, loving you would still be worth it.that’s what love means to me.',
     },
@@ -39,7 +39,7 @@ export default function Home() {
       id: 'proof5',
       text: 'Proof 5',
       longText:
-        'Some stories deserve a second chapter… maybe ours does too.\nWill you help me write the story from where we left off?”',
+        '_Some stories deserve a second chapter… maybe ours does too.\nWill you help me write the story from where we left off?”',
     },
   ];
 
@@ -329,8 +329,8 @@ export default function Home() {
 
     const message =
       answer === 'yes'
-        ? 'So, let’s plan a time to meet. I’m waiting to see you.'
-        : 'thak you for your conformation.';
+        ? '_So, let’s plan a time to meet. I’m waiting to see you.'
+        : '_thak you for your conformation.';
     
     setFinalMessage(message);
     setFinalAnswer(answer);
