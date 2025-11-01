@@ -11,13 +11,13 @@ export default function Home() {
       id: 'proof1',
       text: 'Proof 1',
       song: '/music/tuhimara.mp3',
-      longText: "Do you remember how it all began — that day I posted a note on Instagram, and you replied, asking who that person was? That was the moment everything changed… October 7, 2024.",
+      longText: " Do you remember how it all began — that day I posted a note on Instagram, and you replied, asking who that person was? That was the moment everything changed… October 7, 2024.",
     },
     {
       id: 'proof2',
       text: 'Proof 2',
       song: '/music/tumtak.mp3',
-      longText: "This is the text for the second proof. It will appear with a typing animation. You can make this text much longer to see how the box automatically adjusts its height to fit all the content without any scrolling. This provides a much better reading experience for the user.",
+      longText: "A few days ago, you asked me how you could believe that I still love you.\nThe answer is simple — during Durga Puja 2024, we clicked a photo together, and I added the song “Tum Tak.”\nBecause everything in my world revolves around you… how could it ever become “Dusra Tak” instead of “Tum Tak”?",
     },
     {
       id: 'proof3',
@@ -136,13 +136,12 @@ export default function Home() {
   // Effect to start unlock timer when animation completes
   useEffect(() => {
     if (isAnimationComplete && expandedProof) {
-      // Start unlock timer for the next proof
       const proofIndex = proofs.findIndex(p => p.id === expandedProof);
       if (proofIndex + 2 > unlockedUpTo && !unlockingAt && proofIndex < proofs.length - 1) {
         setUnlockingAt(Date.now() + UNLOCK_DELAY);
       }
     }
-  }, [isAnimationComplete, expandedProof, unlockedUpTo, unlockingAt, proofs.length]);
+  }, [isAnimationComplete, expandedProof, unlockedUpTo, unlockingAt, proofs]);
 
   // Effect for the unlock timer countdown
   useEffect(() => {
@@ -176,7 +175,7 @@ export default function Home() {
         clearInterval(timerInterval);
       }
     };
-  }, [unlockingAt, expandedProof]);
+  }, [unlockingAt, expandedProof, proofs]);
 
 
   const stopAndResetAudio = (proofId: string) => {
@@ -344,7 +343,7 @@ export default function Home() {
                   }
                 )}
               >
-                <p className="min-h-[70px]">{animatedText}</p>
+                <p className="min-h-[70px] whitespace-pre-wrap">{animatedText}</p>
                 
                 <div className="pt-4">
                 {isAnimationComplete && expandedProof === proof.id && proof.song && (
