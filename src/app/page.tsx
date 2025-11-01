@@ -22,7 +22,7 @@ export default function Home() {
     {
       id: 'proof3',
       text: 'Proof 3',
-      song: '/music/indino.mp3',
+      song: '/music/promise.mp3',
       longText: "Do you know why I chose you, not because it was easy, but because even if I lost everything in the process, loving you would still be worth it.that’s what love means to me.",
     },
     {
@@ -103,7 +103,7 @@ export default function Home() {
       Object.values(fadeIntervals.current).forEach(clearInterval);
       if(animationInterval.current) clearInterval(animationInterval.current);
     };
-  }, [unlockedUpTo, unlockingAt]); // Rerun when unlockedUpTo or unlockingAt changes
+  }, []); 
 
   // Effect for text animation and starting music
   useEffect(() => {
@@ -215,15 +215,10 @@ export default function Home() {
     const isLocked = proofIndex + 1 > unlockedUpTo;
     if (isLocked) return;
 
-    if (expandedProof === proofId) {
-      setExpandedProof(null);
-      if (playingProof === proofId) {
-        stopAndResetAudio(proofId);
-        setPlayingProof(null);
-      }
-    } else {
+    if (expandedProof !== proofId) {
       if (playingProof) {
         stopAndResetAudio(playingProof);
+        setPlayingProof(null);
       }
       setExpandedProof(proofId);
     }
