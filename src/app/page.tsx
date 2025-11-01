@@ -94,43 +94,50 @@ export default function Home() {
     };
   }, []);
 
+  // Effect for text animation
   useEffect(() => {
     if (animationInterval.current) {
-        clearInterval(animationInterval.current);
+      clearInterval(animationInterval.current);
     }
     
     if (expandedProof) {
-        setIsAnimationComplete(false);
-        setAnimatedText('');
+      setIsAnimationComplete(false);
+      setAnimatedText('');
 
-        let charIndex = 0;
-        animationInterval.current = setInterval(() => {
-            if (charIndex < fullText.length) {
-                setAnimatedText(prev => prev + fullText.charAt(charIndex));
-                charIndex++;
-            } else {
-                clearInterval(animationInterval.current!);
-                setIsAnimationComplete(true);
-                const proofIndex = proofs.findIndex(p => p.id === expandedProof);
-                const newUnlockedLevel = proofIndex + 2;
-                if (newUnlockedLevel > unlockedUpTo && !unlockingAt) {
-                  setUnlockingAt(Date.now() + UNLOCK_DELAY);
-                }
-            }
-        }, 50); // Typing speed
+      let charIndex = 0;
+      animationInterval.current = setInterval(() => {
+        if (charIndex < fullText.length) {
+          setAnimatedText(prev => prev + fullText.charAt(charIndex));
+          charIndex++;
+        } else {
+          clearInterval(animationInterval.current!);
+          setIsAnimationComplete(true);
+        }
+      }, 50); // Typing speed
     } else {
-        setAnimatedText('');
-        setIsAnimationComplete(false);
+      setAnimatedText('');
+      setIsAnimationComplete(false);
     }
 
     return () => {
-        if (animationInterval.current) {
-            clearInterval(animationInterval.current);
-        }
+      if (animationInterval.current) {
+        clearInterval(animationInterval.current);
+      }
     };
-  }, [expandedProof, unlockedUpTo, unlockingAt]);
+  }, [expandedProof]);
 
+  // Effect to start unlock timer when animation completes
+  useEffect(() => {
+    if (isAnimationComplete && expandedProof) {
+      const proofIndex = proofs.findIndex(p => p.id === expandedProof);
+      const newUnlockedLevel = proofIndex + 2;
+      if (newUnlockedLevel > unlockedUpTo && !unlockingAt) {
+        setUnlockingAt(Date.now() + UNLOCK_DELAY);
+      }
+    }
+  }, [isAnimationComplete, expandedProof, proofs, unlockedUpTo, unlockingAt]);
 
+  // Effect for the unlock timer countdown
   useEffect(() => {
     let timerInterval: NodeJS.Timeout;
 
@@ -153,6 +160,8 @@ export default function Home() {
           }, 1500); // Duration of shake + break animation
         }
       }, 100);
+    } else {
+      setTimeRemaining(null);
     }
 
     return () => {
@@ -191,8 +200,10 @@ export default function Home() {
         stopAndResetAudio(playingProof);
       }
       if (expandedProof && expandedProof !== proofId) {
-        setAnimatedText('');
-        setIsAnimationComplete(false);
+        // Resetting the timer if user clicks a different proof before unlock
+        if(unlockingAt) {
+          setUnlockingAt(null);
+        }
       }
       setExpandedProof(proofId);
       setPlayingProof(null); 
@@ -295,18 +306,20 @@ export default function Home() {
                 )}
               >
                 {isLocked && (
-                  <Lock
-                    className={cn(
-                      'inline-block h-8 w-8 mr-2',
-                      isAnimating && 'animate-unlock'
+                  <div className="flex justify-center items-center">
+                    <Lock
+                      className={cn(
+                        'inline-block h-8 w-8 mr-2',
+                        isAnimating && 'animate-unlock'
+                      )}
+                    />
+                    {isUnlocking && (
+                      <span>Unlocking in {formatTime(timeRemaining)}s</span>
                     )}
-                  />
+                  </div>
                 )}
-                {isUnlocking ? (
-                  <span>Unlocking in {formatTime(timeRemaining)}s</span>
-                ) : (
-                  isLocked ? '' : proof.text
-                )}
+                 {(!isLocked && expandedProof !== proof.id) && proof.text}
+                 {(expandedProof === proof.id) && proof.text}
               </div>
 
               <div
