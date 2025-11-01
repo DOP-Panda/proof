@@ -31,7 +31,7 @@ export default function Home() {
   const [expandedProof, setExpandedProof] = useState<string | null>(null);
   const [playingProof, setPlayingProof] = useState<string | null>(null);
   const audioRefs = useRef<Record<string, HTMLAudioElement>>({});
-  const fadeOutIntervals = useRef<Record<string, NodeJS.Timeout>>({});
+  const fadeIntervals = useRef<Record<string, NodeJS.Timeout>>({});
 
   useEffect(() => {
     proofs.forEach(proof => {
@@ -46,9 +46,17 @@ export default function Home() {
 
         audio.addEventListener('timeupdate', () => {
           const fadeOutDuration = 3; // seconds
-          if (audio.duration - audio.currentTime <= fadeOutDuration) {
-            const remainingTime = audio.duration - audio.currentTime;
-            audio.volume = Math.max(0, remainingTime / fadeOutDuration);
+          if (audio.duration - audio.currentTime <= fadeOutDuration && !fadeIntervals.current[proof.id]) {
+            const fadeOutInterval = setInterval(() => {
+              const remainingTime = audio.duration - audio.currentTime;
+              const newVolume = Math.max(0, remainingTime / fadeOutDuration);
+              audio.volume = newVolume;
+              if (newVolume <= 0) {
+                clearInterval(fadeOutInterval);
+                delete fadeIntervals.current[proof.id];
+              }
+            }, 100);
+            fadeIntervals.current[proof.id] = fadeOutInterval;
           }
         });
       }
@@ -58,20 +66,20 @@ export default function Home() {
       Object.values(audioRefs.current).forEach(audio => {
         audio.pause();
       });
-      Object.values(fadeOutIntervals.current).forEach(clearInterval);
+      Object.values(fadeIntervals.current).forEach(clearInterval);
     };
   }, []);
 
   const stopAndResetAudio = (proofId: string) => {
+    if (fadeIntervals.current[proofId]) {
+      clearInterval(fadeIntervals.current[proofId]);
+      delete fadeIntervals.current[proofId];
+    }
     const audio = audioRefs.current[proofId];
     if (audio) {
       audio.pause();
       audio.currentTime = 0;
       audio.volume = 1; // Reset volume immediately
-    }
-    if (fadeOutIntervals.current[proofId]) {
-      clearInterval(fadeOutIntervals.current[proofId]);
-      delete fadeOutIntervals.current[proofId];
     }
   };
   
@@ -105,11 +113,24 @@ export default function Home() {
         stopAndResetAudio(playingProof);
       }
       
-      audio.volume = 1;
+      audio.volume = 0;
+      audio.currentTime = 0;
       audio.play().catch(error => {
         console.error("Audio playback failed:", error);
       });
       setPlayingProof(proofId);
+
+      // Fade in
+      const fadeInDuration = 2; // seconds
+      const fadeInInterval = setInterval(() => {
+        const newVolume = Math.min(1, audio.volume + 0.1 / (fadeInDuration * 10));
+        audio.volume = newVolume;
+        if (newVolume >= 1) {
+          clearInterval(fadeInInterval);
+          delete fadeIntervals.current[proofId];
+        }
+      }, 100);
+      fadeIntervals.current[proofId] = fadeInInterval;
     }
   };
 
