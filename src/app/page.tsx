@@ -22,14 +22,14 @@ export default function Home() {
     {
       id: 'proof3',
       text: 'Proof 3',
-      song: 'https://storage.googleapis.com/studioprompt-public/Promise-Iclips-Nova.mp3',
+      song: '/music/indino.mp3',
       longText: "Do you know why I chose you, not because it was easy, but because even if I lost everything in the process, loving you would still be worth it.that’s what love means to me.",
     },
     {
       id: 'proof4',
       text: 'Proof 4',
       song: 'https://storage.googleapis.com/studioprompt-public/Promise-Iclips-Nova.mp3',
-      longText: "Fourth proof's descriptive text. The animation will type this out letter by letter.",
+      longText: "At the end, I just want to be honest about what I feel for you.\nI still love you — just the same way I did in the past.\nI don’t know what you think about me now, but I’m saying this because I don’t want to regret one day that I never told you.\nSo here it is… I have nothing more to say, except that I still love you.",
     },
     {
       id: 'proof5',
@@ -104,7 +104,7 @@ export default function Home() {
       if (!expandedProofData) return;
       
       // Autoplay music if available
-      if (expandedProofData.song) {
+      if (expandedProofData.song && playingProof !== expandedProof) {
         handlePlayPause({ stopPropagation: () => {} } as React.MouseEvent, expandedProof);
       }
 
@@ -212,7 +212,7 @@ export default function Home() {
         }
       }
       setExpandedProof(proofId);
-      setPlayingProof(null); 
+      // setPlayingProof(null); 
     }
   };
 
