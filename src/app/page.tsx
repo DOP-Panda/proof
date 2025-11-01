@@ -131,7 +131,7 @@ export default function Home() {
         clearInterval(animationInterval.current);
       }
     };
-  }, [expandedProof]);
+  }, [expandedProof, playingProof]);
 
   // Effect to start unlock timer when animation completes
   useEffect(() => {
@@ -142,7 +142,7 @@ export default function Home() {
         setUnlockingAt(Date.now() + UNLOCK_DELAY);
       }
     }
-  }, [isAnimationComplete, expandedProof, unlockedUpTo, unlockingAt]);
+  }, [isAnimationComplete, expandedProof, unlockedUpTo, unlockingAt, proofs.length]);
 
   // Effect for the unlock timer countdown
   useEffect(() => {
@@ -239,7 +239,7 @@ export default function Home() {
       setPlayingProof(proofId);
 
       // Fade in
-      const fadeInDuration = 2; // seconds
+      const fadeInDuration = 4; // seconds
       const step = 0.05;
       const intervalTime = (fadeInDuration * 1000 * step);
 
