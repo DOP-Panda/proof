@@ -48,9 +48,10 @@ export default function Home() {
 
             <div
               className={cn(
-                'absolute top-24 left-0 right-0 p-4 pt-4 text-center text-accent-foreground opacity-0 transition-opacity duration-300 delay-200',
+                'absolute top-24 left-0 right-0 p-4 pt-4 text-center text-accent-foreground transition-opacity duration-200',
                 {
-                  'opacity-100': expandedProof === proof,
+                  'opacity-100 delay-200': expandedProof === proof,
+                  'opacity-0': expandedProof !== proof,
                 }
               )}
             >
