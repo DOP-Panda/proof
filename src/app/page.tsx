@@ -31,11 +31,6 @@ export default function Home() {
       id: 'proof5',
       text: 'Proof 5',
     },
-    {
-      id: 'proof6',
-      text: 'Proof 6',
-      song: 'https://storage.googleapis.com/studioprompt-public/Promise-Iclips-Nova.mp3',
-    },
   ];
 
   const fullText = "Here is some placeholder text that appears when the box is expanded. You can replace this with your own content.";
@@ -130,8 +125,7 @@ export default function Home() {
   useEffect(() => {
     if (isAnimationComplete && expandedProof) {
       const proofIndex = proofs.findIndex(p => p.id === expandedProof);
-      const newUnlockedLevel = proofIndex + 2;
-      if (newUnlockedLevel > unlockedUpTo && !unlockingAt) {
+      if (proofIndex + 2 > unlockedUpTo && !unlockingAt && proofIndex < proofs.length - 1) {
         setUnlockingAt(Date.now() + UNLOCK_DELAY);
       }
     }
@@ -317,8 +311,10 @@ export default function Home() {
                         isAnimating && 'animate-unlock'
                       )}
                     />
-                    {isUnlocking && (
+                    {isUnlocking ? (
                       <span>Unlocking in {formatTime(timeRemaining)}</span>
+                    ) : (
+                      <span>Locked</span>
                     )}
                   </div>
                 )}
