@@ -1,10 +1,21 @@
 export default function Home() {
+  const proofs = ['proof1', 'proof2', 'proof3', 'proof4'];
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-24">
-      <h1 className="text-4xl font-bold">Hello, World!</h1>
-      <p className="mt-4 text-lg text-muted-foreground">
-        Let's start building your app. What would you like to create?
-      </p>
+    <main className="flex min-h-screen flex-col items-center justify-center bg-background p-8">
+      <div className="flex flex-col space-y-4">
+        {proofs.map((proof) => (
+          <div
+            key={proof}
+            className="flex h-24 w-64 items-center justify-center rounded-2xl border-2 border-foreground bg-accent text-2xl font-bold text-accent-foreground shadow-lg"
+            style={{
+              fontFamily: "'Gaegu', cursive",
+            }}
+          >
+            {proof}
+          </div>
+        ))}
+      </div>
     </main>
   );
 }
