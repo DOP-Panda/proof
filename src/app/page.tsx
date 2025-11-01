@@ -39,7 +39,7 @@ export default function Home() {
       id: 'proof5',
       text: 'Proof 5',
       longText:
-        'Maybe time changed everything around us, but not what I feel for you.\nIf love came knocking again, would you open the door this time?',
+        'Some stories deserve a second chapter… maybe ours does too.\nWill you help me write the story from where we left off?”',
     },
   ];
 
