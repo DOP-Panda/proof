@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { Play, Pause } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function Home() {
   const proofs = [
@@ -29,7 +30,6 @@ export default function Home() {
     {
       id: 'proof5',
       text: 'Proof 5',
-      song: 'https://storage.googleapis.com/studioprompt-public/Promise-Iclips-Nova.mp3',
     },
   ];
 
@@ -146,6 +146,12 @@ export default function Home() {
     }
   };
 
+  const handleYesNoClick = (e: React.MouseEvent, answer: 'yes' | 'no') => {
+    e.stopPropagation();
+    console.log(`You clicked ${answer}`);
+    // You can add any logic here for what happens when Yes or No is clicked.
+  }
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background p-8">
       <div className="flex flex-col space-y-4">
@@ -202,6 +208,22 @@ export default function Home() {
                       <Play size={24} />
                     )}
                   </button>
+                </div>
+              )}
+              {expandedProof === proof.id && !proof.song && (
+                <div className="flex justify-center space-x-4">
+                  <Button
+                    onClick={(e) => handleYesNoClick(e, 'yes')}
+                    className="bg-green-500 hover:bg-green-600 text-white"
+                  >
+                    Yes
+                  </Button>
+                  <Button
+                    onClick={(e) => handleYesNoClick(e, 'no')}
+                    className="bg-red-500 hover:bg-red-600 text-white"
+                  >
+                    No
+                  </Button>
                 </div>
               )}
             </div>
