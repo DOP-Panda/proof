@@ -10,7 +10,7 @@ export default function Home() {
     {
       id: 'proof1',
       text: 'Proof 1',
-      song: '/music/tumtak2.mp3',
+      song: '/music/tuhimara.mp3',
       longText: "Do you remember how it all began — that day I posted a note on Instagram, and you replied, asking who that person was? That was the moment everything changed… October 7, 2024.",
     },
     {
@@ -93,7 +93,7 @@ export default function Home() {
     };
   }, []);
 
-  // Effect for text animation
+  // Effect for text animation and starting music
   useEffect(() => {
     if (animationInterval.current) {
       clearInterval(animationInterval.current);
@@ -102,6 +102,11 @@ export default function Home() {
     if (expandedProof) {
       const expandedProofData = proofs.find(p => p.id === expandedProof);
       if (!expandedProofData) return;
+      
+      // Autoplay music if available
+      if (expandedProofData.song && !playingProof) {
+        handlePlayPause({ stopPropagation: () => {} } as React.MouseEvent, expandedProof);
+      }
 
       setIsAnimationComplete(false);
       setAnimatedText('');
@@ -128,23 +133,16 @@ export default function Home() {
     };
   }, [expandedProof]);
 
-  // Effect to start unlock timer and autoplay music when animation completes
+  // Effect to start unlock timer when animation completes
   useEffect(() => {
     if (isAnimationComplete && expandedProof) {
-      const proofData = proofs.find(p => p.id === expandedProof);
-      // Autoplay music if available
-      if (proofData?.song && !playingProof) {
-        // We pass a synthetic event object to satisfy the function signature
-        handlePlayPause({ stopPropagation: () => {} } as React.MouseEvent, expandedProof);
-      }
-
       // Start unlock timer for the next proof
       const proofIndex = proofs.findIndex(p => p.id === expandedProof);
       if (proofIndex + 2 > unlockedUpTo && !unlockingAt && proofIndex < proofs.length - 1) {
         setUnlockingAt(Date.now() + UNLOCK_DELAY);
       }
     }
-  }, [isAnimationComplete, expandedProof]);
+  }, [isAnimationComplete, expandedProof, unlockedUpTo, unlockingAt]);
 
   // Effect for the unlock timer countdown
   useEffect(() => {
