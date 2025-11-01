@@ -1,0 +1,71 @@
+{
+  "entities": {
+    "proofState": {
+      "title": "Proof State",
+      "description": "Stores the global state of the proof boxes.",
+      "type": "object",
+      "properties": {
+        "unlockedUpTo": {
+          "type": "number",
+          "description": "The index of the highest proof unlocked."
+        },
+        "expandedProofs": {
+          "type": "array",
+          "description": "An array of proof IDs that are currently expanded.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unlockingAt": {
+          "type": "number",
+          "description": "Timestamp when the next proof will be unlocked."
+        },
+        "finalMessage": {
+          "type": "string",
+          "description": "The final message to display after a choice is made."
+        },
+        "finalAnswer": {
+          "type": "string",
+          "enum": ["yes", "no"],
+          "description": "The user's final answer."
+        }
+      }
+    },
+    "response": {
+      "title": "Response",
+      "description": "Logs a user's 'yes' or 'no' response.",
+      "type": "object",
+      "properties": {
+        "answer": {
+          "type": "string",
+          "enum": ["yes", "no"]
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "userId": {
+            "type": "string"
+        }
+      },
+      "required": ["answer", "timestamp", "userId"]
+    }
+  },
+  "auth": {
+    "providers": ["anonymous"]
+  },
+  "firestore": {
+    "/proofState/{proofStateId}": {
+      "schema": {
+        "$ref": "#/entities/proofState"
+      },
+      "description": "Stores the shared state of the application for all users."
+    },
+    "/responses/{responseId}": {
+      "schema": {
+        "$ref": "#/entities/response"
+      },
+      "description": "Collection to log user 'yes' or 'no' answers."
+    }
+  }
+}

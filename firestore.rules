@@ -1,0 +1,20 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // By default, deny all reads and writes
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    // Allow any authenticated user to read and write to the proofState collection
+    match /proofState/{docId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Allow any authenticated user to create documents in the responses collection
+    match /responses/{docId} {
+      allow create: if request.auth != null;
+    }
+  }
+}
