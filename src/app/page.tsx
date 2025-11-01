@@ -34,6 +34,7 @@ export default function Home() {
   ];
 
   const fullText = "Here is some placeholder text that appears when the box is expanded. You can replace this with your own content.";
+  const UNLOCK_DELAY = 20000; // 20 seconds
 
   const [expandedProof, setExpandedProof] = useState<string | null>(null);
   const [playingProof, setPlayingProof] = useState<string | null>(null);
@@ -41,6 +42,9 @@ export default function Home() {
   const [isAnimationComplete, setIsAnimationComplete] = useState(false);
   const [unlockedUpTo, setUnlockedUpTo] = useState(1);
   const [animatingLock, setAnimatingLock] = useState<number | null>(null);
+  const [unlockingAt, setUnlockingAt] = useState<number | null>(null);
+  const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
+
   const audioRefs = useRef<Record<string, HTMLAudioElement>>({});
   const fadeIntervals = useRef<Record<string, NodeJS.Timeout>>({});
   const animationInterval = useRef<NodeJS.Timeout>();
@@ -91,7 +95,6 @@ export default function Home() {
     }
     
     if (expandedProof) {
-        const proofIndex = proofs.findIndex(p => p.id === expandedProof);
         setIsAnimationComplete(false);
         setAnimatedText('');
 
@@ -103,15 +106,10 @@ export default function Home() {
             } else {
                 clearInterval(animationInterval.current!);
                 setIsAnimationComplete(true);
+                const proofIndex = proofs.findIndex(p => p.id === expandedProof);
                 const newUnlockedLevel = proofIndex + 2;
-                if (newUnlockedLevel > unlockedUpTo) {
-                  setTimeout(() => {
-                    setAnimatingLock(proofIndex + 1);
-                    setTimeout(() => {
-                        setUnlockedUpTo(newUnlockedLevel);
-                        setAnimatingLock(null);
-                    }, 1500); // Duration of shake + break animation
-                  }, 20000); // 20-second delay before unlocking
+                if (newUnlockedLevel > unlockedUpTo && !unlockingAt) {
+                  setUnlockingAt(Date.now() + UNLOCK_DELAY);
                 }
             }
         }, 50); // Typing speed
@@ -125,7 +123,40 @@ export default function Home() {
             clearInterval(animationInterval.current);
         }
     };
-}, [expandedProof]);
+  }, [expandedProof, proofs, unlockedUpTo, unlockingAt]);
+
+
+  useEffect(() => {
+    let timerInterval: NodeJS.Timeout;
+
+    if (unlockingAt) {
+      timerInterval = setInterval(() => {
+        const remaining = Math.max(0, unlockingAt - Date.now());
+        setTimeRemaining(remaining);
+        
+        if (remaining === 0) {
+          clearInterval(timerInterval);
+          const proofIndex = proofs.findIndex(p => p.id === expandedProof);
+          const newUnlockedLevel = proofIndex + 2;
+          
+          setAnimatingLock(proofIndex + 1);
+          setTimeout(() => {
+              setUnlockedUpTo(newUnlockedLevel);
+              setAnimatingLock(null);
+              setUnlockingAt(null);
+              setTimeRemaining(null);
+          }, 1500); // Duration of shake + break animation
+        }
+      }, 100);
+    }
+
+    return () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+      }
+    };
+  }, [unlockingAt, expandedProof, proofs]);
+
 
   const stopAndResetAudio = (proofId: string) => {
     if (fadeIntervals.current[proofId]) {
@@ -213,12 +244,20 @@ export default function Home() {
   const cartoonButtonStyle =
   'font-bold text-2xl border-4 border-foreground rounded-lg px-6 py-2 transition-transform transform hover:scale-105';
 
+  const formatTime = (milliseconds: number | null) => {
+    if (milliseconds === null) return '';
+    const totalSeconds = Math.ceil(milliseconds / 1000);
+    return `${totalSeconds}`;
+  };
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background p-8">
       <div className="flex flex-col space-y-4">
         {proofs.map((proof, index) => {
           const isLocked = index + 1 > unlockedUpTo;
           const isAnimating = animatingLock === index;
+          const isUnlocking = timeRemaining !== null && index === unlockedUpTo;
+
           return (
             <div
               key={proof.id}
@@ -258,7 +297,11 @@ export default function Home() {
                     )}
                   />
                 )}
-                {proof.text}
+                {isUnlocking ? (
+                  <span>Unlocking in {formatTime(timeRemaining)}s</span>
+                ) : (
+                  !isLocked && proof.text
+                )}
               </div>
 
               <div
