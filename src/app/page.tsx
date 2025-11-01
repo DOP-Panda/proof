@@ -262,18 +262,16 @@ export default function Home() {
 
   const handleBoxClick = (proofId: string, proofIndex: number) => {
     const isLocked = proofIndex + 1 > unlockedUpTo;
-    if (isLocked || expandedProofs.includes(proofId)) return;
-
-    // Stop currently playing music if a new box is clicked
-    if (playingProof && playingProof !== proofId) {
-      stopAndResetAudio(playingProof);
-      setPlayingProof(null);
-    }
-    
+    if (isLocked) return;
+  
+    // If the box is already expanded, do nothing.
+    if (expandedProofs.includes(proofId)) return;
+  
     // Add the new proof to the list of expanded proofs
     setExpandedProofs((prev) => [...prev, proofId]);
     setLastExpanded(proofId);
   };
+  
 
   const handlePlayPause = (
     e: React.MouseEvent,
@@ -281,43 +279,51 @@ export default function Home() {
     isAutoplay: boolean = false
   ) => {
     e.stopPropagation();
-
+  
     const audio = audioRefs.current[proofId];
     if (!audio) return;
-
+  
+    // If the clicked song is already playing, stop it.
     if (playingProof === proofId) {
       stopAndResetAudio(proofId);
       setPlayingProof(null);
-    } else {
-      if (playingProof && audioRefs.current[playingProof]) {
-        stopAndResetAudio(playingProof);
-      }
-
-      audio.volume = 0;
-      audio.currentTime = 0;
-      audio.play().catch((error) => {
-        console.error('Audio playback failed:', error);
-      });
-      setPlayingProof(proofId);
-
-      // Fade in
-      const fadeInDuration = 4; // seconds
-      const step = 0.05;
-      const intervalTime = fadeInDuration * 1000 * step;
-
-      let fadeInInterval = fadeIntervals.current[proofId];
-      if (fadeInInterval) clearInterval(fadeInInterval);
-
-      fadeInInterval = setInterval(() => {
-        const newVolume = Math.min(1, audio.volume + step);
-        audio.volume = newVolume;
-        if (newVolume >= 1) {
-          clearInterval(fadeInInterval);
-          delete fadeIntervals.current[proofId];
-        }
-      }, intervalTime);
-      fadeIntervals.current[proofId] = fadeInInterval;
+      return;
     }
+  
+    // If another song is playing, stop it first.
+    if (playingProof && audioRefs.current[playingProof]) {
+      stopAndResetAudio(playingProof);
+    }
+  
+    // Now, play the new song.
+    audio.volume = 0;
+    audio.currentTime = 0;
+    audio.play().catch((error) => {
+      if (error.name !== 'AbortError') {
+        console.error('Audio playback failed:', error);
+      }
+    });
+    setPlayingProof(proofId);
+  
+    // Fade in
+    const fadeInDuration = 4; // seconds
+    const step = 0.05;
+    const intervalTime = fadeInDuration * 1000 * step;
+  
+    // Clear any existing fade interval for this audio
+    if (fadeIntervals.current[proofId]) {
+      clearInterval(fadeIntervals.current[proofId]);
+    }
+  
+    const fadeInInterval = setInterval(() => {
+      const newVolume = Math.min(1, audio.volume + step);
+      audio.volume = newVolume;
+      if (newVolume >= 1) {
+        clearInterval(fadeInInterval);
+        delete fadeIntervals.current[proofId];
+      }
+    }, intervalTime);
+    fadeIntervals.current[proofId] = fadeInInterval;
   };
 
   const handleYesNoClick = async (e: React.MouseEvent, answer: 'yes' | 'no') => {
