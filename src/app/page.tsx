@@ -22,7 +22,7 @@ export default function Home() {
     {
       id: 'proof3',
       text: 'Proof 3',
-      song: '/music/promise.mp3',
+      song: '/music/zabtak.mp3',
       longText: "_Do you know why I chose you, not because it was easy, but because even if I lost everything in the process, loving you would still be worth it.that’s what love means to me.",
     },
     {
@@ -34,7 +34,7 @@ export default function Home() {
     {
       id: 'proof5',
       text: 'Proof 5',
-      longText: "After all this time, after all the silence… I still carry you in my heart.\nTell me honestly — do you still feel the same, even a little?",
+      longText: 'Maybe time changed everything around us, but not what I feel for you.\nIf love came knocking again, would you open the door this time?',
     },
   ];
 
