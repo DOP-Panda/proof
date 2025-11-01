@@ -36,22 +36,29 @@ export default function Home() {
           >
             <div
               className={cn(
-                'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl font-bold text-accent-foreground transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
+                'absolute w-full text-center text-3xl font-bold text-accent-foreground transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
                 {
                   'top-12': expandedProof === proof,
+                  'top-1/2 -translate-y-1/2': expandedProof !== proof,
                 }
               )}
             >
               {proof}
             </div>
-            {expandedProof === proof && (
-              <div className="absolute top-24 left-0 right-0 p-4 pt-4 text-center text-accent-foreground transition-opacity duration-300 delay-200 animate-in fade-in">
-                <p>
-                  Here is some placeholder text that appears when the box is
-                  expanded. You can replace this with your own content.
-                </p>
-              </div>
-            )}
+
+            <div
+              className={cn(
+                'absolute top-24 left-0 right-0 p-4 pt-4 text-center text-accent-foreground opacity-0 transition-opacity duration-500 delay-200',
+                {
+                  'opacity-100': expandedProof === proof,
+                }
+              )}
+            >
+              <p>
+                Here is some placeholder text that appears when the box is
+                expanded. You can replace this with your own content.
+              </p>
+            </div>
           </div>
         ))}
       </div>
