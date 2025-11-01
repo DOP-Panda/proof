@@ -23,9 +23,9 @@ export default function Home() {
             key={proof}
             onClick={() => handleClick(proof)}
             className={cn(
-              'flex h-24 w-64 cursor-pointer items-center justify-center rounded-lg border-4 border-foreground bg-accent text-3xl font-bold text-accent-foreground transition-all duration-300 ease-in-out',
+              'flex h-32 w-80 cursor-pointer items-center justify-center rounded-lg border-4 border-foreground bg-accent text-3xl font-bold text-accent-foreground transition-all duration-300 ease-in-out',
               {
-                'absolute z-10 h-64': expandedProof === proof,
+                'absolute z-10 h-80': expandedProof === proof,
                 'hover:scale-105 active:scale-100': expandedProof !== proof,
               }
             )}
