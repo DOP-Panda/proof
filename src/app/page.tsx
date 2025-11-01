@@ -49,7 +49,7 @@ export default function Home() {
       });
     };
     // The empty dependency array ensures this effect runs only once on mount.
-  }, []);
+  }, [proofs]);
 
   const handleBoxClick = (proofId: string) => {
     if (expandedProof === proofId) {
