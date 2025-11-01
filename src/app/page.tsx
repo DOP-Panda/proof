@@ -33,18 +33,21 @@ export default function Home() {
   const audioRefs = useRef<Record<string, HTMLAudioElement>>({});
 
   useEffect(() => {
+    // This effect runs only once on the client after the component mounts.
     proofs.forEach(proof => {
       if (proof.song) {
+        // We create the audio elements here and store them in a ref.
         audioRefs.current[proof.id] = new Audio(proof.song);
       }
     });
 
+    // Cleanup function to pause any playing audio when the component unmounts.
     return () => {
       Object.values(audioRefs.current).forEach(audio => {
         audio.pause();
       });
     };
-  }, []);
+  }, []); // Empty dependency array ensures this runs only once.
 
   const handleBoxClick = (proofId: string) => {
     if (expandedProof === proofId) {
@@ -54,27 +57,32 @@ export default function Home() {
         setPlayingProof(null);
       }
     } else {
+      // Pause currently playing song before expanding a new one.
       if (playingProof) {
         audioRefs.current[playingProof]?.pause();
       }
       setExpandedProof(proofId);
-      setPlayingProof(null);
+      setPlayingProof(null); // Reset playing proof when expanding a new box
     }
   };
 
   const handlePlayPause = (e: React.MouseEvent, proofId: string) => {
-    e.stopPropagation();
+    e.stopPropagation(); // Prevent the box from collapsing when clicking the button
 
     const audio = audioRefs.current[proofId];
     if (!audio) return;
 
     if (playingProof === proofId) {
+      // If the clicked proof is currently playing, pause it.
       audio.pause();
       setPlayingProof(null);
     } else {
-      if (playingProof && playingProof !== proofId) {
-        audioRefs.current[playingProof]?.pause();
+      // If another proof is playing, pause it first.
+      if (playingProof && audioRefs.current[playingProof]) {
+        audioRefs.current[playingProof].pause();
       }
+      
+      // Play the new proof.
       audio.play().catch(error => {
         console.error("Audio playback failed:", error);
       });
