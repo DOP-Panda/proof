@@ -312,7 +312,7 @@ export default function Home() {
                       )}
                     />
                     {isUnlocking ? (
-                      <span>Unlocking in {formatTime(timeRemaining)}</span>
+                      <span>{formatTime(timeRemaining)}</span>
                     ) : (
                       <span>Locked</span>
                     )}
