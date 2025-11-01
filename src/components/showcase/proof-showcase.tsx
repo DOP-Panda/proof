@@ -1,12 +1,5 @@
 "use client";
 
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-
 type Proof = {
   title: string;
   content: string;
@@ -19,34 +12,41 @@ interface ProofShowcaseProps {
 export function ProofShowcase({ proofs }: ProofShowcaseProps) {
   return (
     <main className="flex flex-col items-center w-full min-h-screen bg-background py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl w-full">
+      <div className="max-w-4xl w-full">
         <div className="text-center mb-12">
           <h1 className="text-4xl lg:text-5xl font-extrabold font-headline tracking-tight text-foreground">
-            Proof Showcase
+            CSS Box Model Showcase
           </h1>
           <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-            Explore our core principles and the evidence that backs them up. Click any section to learn more.
+            Each item below is styled to demonstrate the CSS box model, with distinct margin, border, padding, and content areas.
           </p>
         </div>
 
-        <Accordion type="single" collapsible className="w-full bg-card rounded-xl shadow-md border p-2">
+        <div className="flex flex-col items-center gap-8">
           {proofs.map((proof, index) => (
-            <AccordionItem
-              key={index}
-              value={`item-${index}`}
-              className={index === proofs.length - 1 ? "border-b-0" : ""}
-            >
-              <AccordionTrigger className="p-4 text-lg font-medium text-left text-foreground hover:no-underline rounded-lg hover:bg-accent/50 transition-colors">
-                {proof.title}
-              </AccordionTrigger>
-              <AccordionContent className="px-4 pb-4">
-                <p className="text-base text-muted-foreground leading-relaxed">
-                  {proof.content}
-                </p>
-              </AccordionContent>
-            </AccordionItem>
+            <div key={index} className="w-full max-w-2xl">
+              <div className="text-center text-sm font-mono text-muted-foreground mb-1">Margin</div>
+              <div 
+                className="bg-accent/30 p-4 rounded-xl"
+                style={{ margin: '1rem' }}
+              >
+                <div className="text-center text-sm font-mono text-muted-foreground mb-1">Border</div>
+                <div className="bg-card border-4 border-dashed border-primary rounded-lg">
+                  <div className="text-center text-sm font-mono text-muted-foreground mt-1">Padding</div>
+                  <div className="p-6">
+                    <div className="bg-background/50 p-6 rounded-md shadow-inner">
+                      <div className="text-center text-sm font-mono text-muted-foreground mb-2">Content</div>
+                      <h2 className="text-xl font-bold text-foreground mb-2">{proof.title}</h2>
+                      <p className="text-base text-muted-foreground leading-relaxed">
+                        {proof.content}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           ))}
-        </Accordion>
+        </div>
       </div>
     </main>
   );
