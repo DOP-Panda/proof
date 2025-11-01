@@ -68,7 +68,7 @@ export default function Home() {
           const isLastProof = proofIndex >= proofs.length - 1;
           
           // Check if we should start the timer
-          if (!isLastProof && proofIndex + 2 > unlockedUpTo) {
+          if (!isLastProof && proofIndex + 2 > unlockedUpTo && !unlockingAt) {
              setUnlockingAt(Date.now() + UNLOCK_DELAY);
           }
         };
@@ -103,7 +103,7 @@ export default function Home() {
       Object.values(fadeIntervals.current).forEach(clearInterval);
       if(animationInterval.current) clearInterval(animationInterval.current);
     };
-  }, [unlockedUpTo]); // Rerun when unlockedUpTo changes to ensure listeners have the correct state
+  }, [unlockedUpTo, unlockingAt]); // Rerun when unlockedUpTo or unlockingAt changes
 
   // Effect for text animation and starting music
   useEffect(() => {
@@ -173,8 +173,9 @@ export default function Home() {
         
         if (remaining === 0) {
           clearInterval(timerInterval);
-          const proofIndex = proofs.findIndex(p => p.id === expandedProof);
-          const newUnlockedLevel = proofIndex + 2;
+          // Find which proof just finished to determine which to unlock next
+          const lastUnlockedIndex = unlockedUpTo - 1;
+          const newUnlockedLevel = lastUnlockedIndex + 2;
           
           setAnimatingLock(newUnlockedLevel);
           setTimeout(() => {
@@ -194,7 +195,7 @@ export default function Home() {
         clearInterval(timerInterval);
       }
     };
-  }, [unlockingAt, expandedProof]);
+  }, [unlockingAt, unlockedUpTo]);
 
 
   const stopAndResetAudio = (proofId: string) => {
@@ -223,12 +224,6 @@ export default function Home() {
     } else {
       if (playingProof) {
         stopAndResetAudio(playingProof);
-      }
-      if (expandedProof && expandedProof !== proofId) {
-        // Resetting the timer if user clicks a different proof before unlock
-        if(unlockingAt) {
-          setUnlockingAt(null);
-        }
       }
       setExpandedProof(proofId);
     }
@@ -300,7 +295,8 @@ export default function Home() {
         {proofs.map((proof, index) => {
           const isLocked = index + 1 > unlockedUpTo;
           const isAnimating = animatingLock === index + 1;
-          const isUnlocking = timeRemaining !== null && proofs.findIndex(p => p.id === expandedProof) + 1 === index;
+          // Show timer on the next locked proof if a timer is active
+          const isUnlocking = timeRemaining !== null && index === unlockedUpTo;
 
           return (
             <div
