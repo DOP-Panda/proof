@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import { Slider } from '@/components/ui/slider';
 
 export default function Home() {
   const proofs = ['proof1', 'proof2', 'proof3', 'proof4'];
@@ -61,20 +60,6 @@ export default function Home() {
                 expanded. You can replace this with your own content.
               </p>
             </div>
-            
-            <div
-              className={cn(
-                'absolute bottom-12 left-0 right-0 px-8 text-accent-foreground transition-opacity duration-200',
-                {
-                  'opacity-100 delay-200': expandedProof === proof,
-                  'opacity-0': expandedProof !== proof,
-                }
-              )}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Slider defaultValue={[33]} max={100} step={1} />
-            </div>
-
           </div>
         ))}
       </div>
