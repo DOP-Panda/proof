@@ -30,17 +30,19 @@ export default function Home() {
 
   const [expandedProof, setExpandedProof] = useState<string | null>(null);
   const [playingProof, setPlayingProof] = useState<string | null>(null);
-
-  const audioRefs = useRef<{[key: string]: HTMLAudioElement}>({});
+  const audioRefs = useRef<Record<string, HTMLAudioElement>>({});
 
   useEffect(() => {
+    // Pre-create audio elements and store them in the ref
     proofs.forEach(proof => {
       if (proof.song) {
-        audioRefs.current[proof.id] = new Audio(proof.song);
-        audioRefs.current[proof.id].loop = true;
+        const audio = new Audio(proof.song);
+        audio.loop = true;
+        audioRefs.current[proof.id] = audio;
       }
     });
 
+    // Cleanup function to pause all audio when the component unmounts
     return () => {
       Object.values(audioRefs.current).forEach(audio => {
         audio.pause();
@@ -50,35 +52,45 @@ export default function Home() {
 
   const handleBoxClick = (proofId: string) => {
     if (expandedProof === proofId) {
+      // If the clicked box is already expanded, collapse it
+      setExpandedProof(null);
+      // Also stop the music if it was playing in this box
       if (playingProof === proofId) {
         audioRefs.current[proofId]?.pause();
         setPlayingProof(null);
       }
-      setExpandedProof(null);
     } else {
+      // If another box is playing, stop it
       if (playingProof) {
         audioRefs.current[playingProof]?.pause();
-        setPlayingProof(null);
       }
+      // Expand the new box and reset the currently playing song
       setExpandedProof(proofId);
+      setPlayingProof(null); 
     }
   };
 
   const handlePlayPause = (e: React.MouseEvent, proofId: string) => {
     e.stopPropagation();
 
+    // The audio element for the clicked proof
+    const audio = audioRefs.current[proofId];
+    if (!audio) return;
+
     const isCurrentlyPlaying = playingProof === proofId;
 
-    // Pause currently playing audio if it's different from the clicked one
-    if (playingProof && !isCurrentlyPlaying) {
+    // If another song is playing, pause it.
+    if (playingProof && playingProof !== proofId) {
       audioRefs.current[playingProof]?.pause();
     }
-
+    
     if (isCurrentlyPlaying) {
-      audioRefs.current[proofId]?.pause();
+      // If the current song is playing, pause it
+      audio.pause();
       setPlayingProof(null);
     } else {
-      audioRefs.current[proofId]?.play();
+      // Otherwise, play the new song
+      audio.play().catch(error => console.error("Audio playback failed:", error));
       setPlayingProof(proofId);
     }
   };
