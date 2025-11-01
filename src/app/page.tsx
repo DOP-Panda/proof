@@ -263,7 +263,11 @@ export default function Home() {
   const formatTime = (milliseconds: number | null) => {
     if (milliseconds === null) return '';
     const totalSeconds = Math.ceil(milliseconds / 1000);
-    return `${totalSeconds}`;
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    const formattedMinutes = String(minutes).padStart(2, '0');
+    const formattedSeconds = String(seconds).padStart(2, '0');
+    return `${formattedMinutes}:${formattedSeconds}`;
   };
 
   return (
@@ -272,7 +276,7 @@ export default function Home() {
         {proofs.map((proof, index) => {
           const isLocked = index + 1 > unlockedUpTo;
           const isAnimating = animatingLock === index + 1;
-          const isUnlocking = timeRemaining !== null && expandedProof !== null && proofs.findIndex(p => p.id === expandedProof) + 1 === index;
+          const isUnlocking = timeRemaining !== null && proofs.findIndex(p => p.id === expandedProof) + 1 === index;
 
           return (
             <div
@@ -314,7 +318,7 @@ export default function Home() {
                       )}
                     />
                     {isUnlocking && (
-                      <span>Unlocking in {formatTime(timeRemaining)}s</span>
+                      <span>Unlocking in {formatTime(timeRemaining)}</span>
                     )}
                   </div>
                 )}
