@@ -4,12 +4,13 @@ export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background p-8">
       <div className="flex flex-col space-y-4">
-        {proofs.map((proof) => (
+        {proofs.map((proof, index) => (
           <div
             key={proof}
-            className="flex h-24 w-64 items-center justify-center rounded-2xl border border-foreground bg-accent text-2xl font-bold text-accent-foreground"
+            className="flex h-24 w-64 items-center justify-center rounded-lg border-2 border-foreground bg-accent text-3xl font-bold text-accent-foreground transition-transform hover:scale-105"
             style={{
               fontFamily: "'Gaegu', cursive",
+              transform: `rotate(${index % 2 === 0 ? '-' : ''}1.5deg)`,
             }}
           >
             {proof}
