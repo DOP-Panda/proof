@@ -33,10 +33,18 @@ export default function Home() {
     },
   ];
 
+  const fullText = "Here is some placeholder text that appears when the box is expanded. You can replace this with your own content.";
+  const sentences = fullText.match(/[^.!?]+[.!?]+/g) || [fullText];
+
+
   const [expandedProof, setExpandedProof] = useState<string | null>(null);
   const [playingProof, setPlayingProof] = useState<string | null>(null);
+  const [animatedText, setAnimatedText] = useState('');
+  const [isAnimationComplete, setIsAnimationComplete] = useState(false);
   const audioRefs = useRef<Record<string, HTMLAudioElement>>({});
   const fadeIntervals = useRef<Record<string, NodeJS.Timeout>>({});
+  const animationTimeout = useRef<NodeJS.Timeout>();
+
 
   useEffect(() => {
     proofs.forEach(proof => {
@@ -53,7 +61,7 @@ export default function Home() {
           const fadeOutDuration = 3; // seconds
           if (audio.duration - audio.currentTime <= fadeOutDuration && !fadeIntervals.current[proof.id]) {
             const fadeOutInterval = setInterval(() => {
-              if (audio.duration - audio.currentTime > 0) {
+              if (audio.duration > 0 && audio.duration - audio.currentTime > 0) {
                 const newVolume = Math.max(0, (audio.duration - audio.currentTime) / fadeOutDuration);
                 audio.volume = newVolume;
               } else {
@@ -73,8 +81,41 @@ export default function Home() {
         audio.pause();
       });
       Object.values(fadeIntervals.current).forEach(clearInterval);
+      if(animationTimeout.current) clearTimeout(animationTimeout.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (animationTimeout.current) {
+        clearTimeout(animationTimeout.current);
+    }
+    
+    if (expandedProof) {
+        setIsAnimationComplete(false);
+        setAnimatedText('');
+
+        let currentSentenceIndex = 0;
+        const animate = () => {
+            if (currentSentenceIndex < sentences.length) {
+                setAnimatedText(prev => prev + sentences[currentSentenceIndex]);
+                currentSentenceIndex++;
+                animationTimeout.current = setTimeout(animate, 500); // Delay between sentences
+            } else {
+                setIsAnimationComplete(true);
+            }
+        };
+        animationTimeout.current = setTimeout(animate, 300); // Initial delay
+    } else {
+        setAnimatedText('');
+        setIsAnimationComplete(false);
+    }
+
+    return () => {
+        if (animationTimeout.current) {
+            clearTimeout(animationTimeout.current);
+        }
+    };
+}, [expandedProof]);
 
   const stopAndResetAudio = (proofId: string) => {
     if (fadeIntervals.current[proofId]) {
@@ -99,6 +140,10 @@ export default function Home() {
     } else {
       if (playingProof) {
         stopAndResetAudio(playingProof);
+      }
+      if (expandedProof && expandedProof !== proofId) {
+        setAnimatedText('');
+        setIsAnimationComplete(false);
       }
       setExpandedProof(proofId);
       setPlayingProof(null); 
@@ -195,11 +240,9 @@ export default function Home() {
                 }
               )}
             >
-              <p>
-                Here is some placeholder text that appears when the box is
-                expanded. You can replace this with your own content.
-              </p>
-              {expandedProof === proof.id && proof.song && (
+              <p className="h-[70px]">{animatedText}</p>
+              
+              {isAnimationComplete && expandedProof === proof.id && proof.song && (
                 <div className="flex justify-center">
                   <button
                     onClick={(e) => handlePlayPause(e, proof.id)}
@@ -213,7 +256,7 @@ export default function Home() {
                   </button>
                 </div>
               )}
-              {expandedProof === proof.id && !proof.song && (
+              {isAnimationComplete && expandedProof === proof.id && !proof.song && (
                 <div className="flex justify-center space-x-4">
                   <Button
                     onClick={(e) => handleYesNoClick(e, 'yes')}
