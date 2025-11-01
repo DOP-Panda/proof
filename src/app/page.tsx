@@ -32,7 +32,7 @@ export default function Home() {
   const [playingProof, setPlayingProof] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
-  const audioRefs = useRef<{[key: string]: HTMLAudioElement}>({});
+  const audioRefs = useRef<{ [key: string]: HTMLAudioElement }>({});
 
   useEffect(() => {
     proofs.forEach((proof) => {
@@ -71,9 +71,9 @@ export default function Home() {
     if (playingProof && playingProof !== proofId) {
       audioRefs.current[playingProof].pause();
     }
-    
+
     const targetAudio = audioRefs.current[proofId];
-    
+
     if (playingProof === proofId && isPlaying) {
       // Pause the current track
       targetAudio.pause();
@@ -95,7 +95,7 @@ export default function Home() {
             key={proof.id}
             onClick={() => handleBoxClick(proof.id)}
             className={cn(
-              'w-80 cursor-pointer overflow-hidden rounded-lg border-4 border-foreground bg-accent transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
+              'relative w-80 cursor-pointer overflow-hidden rounded-lg border-4 border-foreground bg-accent transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
               {
                 'h-80': expandedProof === proof.id,
                 'h-32': expandedProof !== proof.id,
@@ -120,7 +120,7 @@ export default function Home() {
 
             <div
               className={cn(
-                'absolute top-24 left-0 right-0 p-4 pt-4 text-center text-accent-foreground transition-opacity duration-200',
+                'absolute top-24 bottom-4 left-4 right-4 flex flex-col justify-between p-4 text-center text-accent-foreground transition-opacity duration-200',
                 {
                   'opacity-100 delay-200': expandedProof === proof.id,
                   'opacity-0 delay-0': expandedProof !== proof.id,
@@ -132,10 +132,17 @@ export default function Home() {
                 expanded. You can replace this with your own content.
               </p>
               {expandedProof === proof.id && (
-                <div className="mt-4 flex justify-center">
-                    <button onClick={(e) => handlePlayPause(e, proof.id)} className="rounded-full bg-primary p-2 text-primary-foreground">
-                        {playingProof === proof.id && isPlaying ? <Pause size={24} /> : <Play size={24} />}
-                    </button>
+                <div className="flex justify-center">
+                  <button
+                    onClick={(e) => handlePlayPause(e, proof.id)}
+                    className="rounded-full bg-primary p-2 text-primary-foreground"
+                  >
+                    {playingProof === proof.id && isPlaying ? (
+                      <Pause size={24} />
+                    ) : (
+                      <Play size={24} />
+                    )}
+                  </button>
                 </div>
               )}
             </div>
