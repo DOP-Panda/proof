@@ -31,6 +31,11 @@ export default function Home() {
       id: 'proof5',
       text: 'Proof 5',
     },
+    {
+      id: 'proof6',
+      text: 'Proof 6',
+      song: 'https://storage.googleapis.com/studioprompt-public/Promise-Iclips-Nova.mp3',
+    },
   ];
 
   const fullText = "Here is some placeholder text that appears when the box is expanded. You can replace this with your own content.";
@@ -123,7 +128,7 @@ export default function Home() {
             clearInterval(animationInterval.current);
         }
     };
-  }, [expandedProof, proofs, unlockedUpTo]);
+  }, [expandedProof, unlockedUpTo, unlockingAt]);
 
 
   useEffect(() => {
@@ -256,7 +261,7 @@ export default function Home() {
         {proofs.map((proof, index) => {
           const isLocked = index + 1 > unlockedUpTo;
           const isAnimating = animatingLock === index + 1;
-          const isUnlocking = timeRemaining !== null && index === unlockedUpTo -1;
+          const isUnlocking = timeRemaining !== null && expandedProof !== null && proofs.findIndex(p => p.id === expandedProof) + 1 === index;
 
           return (
             <div
