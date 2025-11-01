@@ -11,13 +11,13 @@ export default function Home() {
       id: 'proof1',
       text: 'Proof 1',
       song: '/music/promise.mp3',
-      longText: "Here is the content for the first proof. You can edit this text.",
+      longText: "Do you remember how it all began — that day I posted a note on Instagram, and you replied, asking who that person was? That was the moment everything changed… October 7, 2024.",
     },
     {
       id: 'proof2',
       text: 'Proof 2',
       song: '/music/tumtak.mp3',
-      longText: "This is the text for the second proof. It will appear with a typing animation.",
+      longText: "This is the text for the second proof. It will appear with a typing animation. You can make this text much longer to see how the box automatically adjusts its height to fit all the content without any scrolling. This provides a much better reading experience for the user.",
     },
     {
       id: 'proof3',
@@ -136,7 +136,7 @@ export default function Home() {
         setUnlockingAt(Date.now() + UNLOCK_DELAY);
       }
     }
-  }, [isAnimationComplete, expandedProof, unlockedUpTo, unlockingAt]);
+  }, [isAnimationComplete, expandedProof, unlockedUpTo, unlockingAt, proofs.length]);
 
   // Effect for the unlock timer countdown
   useEffect(() => {
@@ -152,7 +152,7 @@ export default function Home() {
           const proofIndex = proofs.findIndex(p => p.id === expandedProof);
           const newUnlockedLevel = proofIndex + 2;
           
-          setAnimatingLock(newUnlockedLevel -1);
+          setAnimatingLock(newUnlockedLevel);
           setTimeout(() => {
               setUnlockedUpTo(newUnlockedLevel);
               setAnimatingLock(null);
@@ -286,7 +286,7 @@ export default function Home() {
               className={cn(
                 'relative w-80 overflow-hidden rounded-lg border-4 border-foreground transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
                 {
-                  'h-80': expandedProof === proof.id,
+                  'h-auto': expandedProof === proof.id,
                   'h-32': expandedProof !== proof.id,
                   'cursor-pointer bg-accent': !isLocked,
                   'cursor-not-allowed bg-muted': isLocked,
@@ -301,10 +301,10 @@ export default function Home() {
             >
               <div
                 className={cn(
-                  'relative w-full text-center text-3xl font-bold transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
+                  'relative w-full text-center text-3xl font-bold transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] p-4',
                   {
-                    'top-8': expandedProof === proof.id,
-                    'top-1/2 -translate-y-1/2': expandedProof !== proof.id,
+                    'top-0 pt-8': expandedProof === proof.id,
+                    'top-1/2 -translate-y-1/2 p-0': expandedProof !== proof.id,
                     'text-accent-foreground': !isLocked,
                     'text-muted-foreground': isLocked,
                   }
@@ -331,15 +331,16 @@ export default function Home() {
 
               <div
                 className={cn(
-                  'absolute top-24 bottom-4 left-4 right-4 flex flex-col justify-between p-4 text-center text-accent-foreground transition-opacity duration-200',
+                  'flex flex-col justify-between p-4 text-center text-accent-foreground transition-opacity duration-200',
                   {
                     'opacity-100 delay-200': expandedProof === proof.id,
                     'opacity-0 delay-0 pointer-events-none': expandedProof !== proof.id,
                   }
                 )}
               >
-                <p className="h-[70px] overflow-y-auto">{animatedText}</p>
+                <p className="min-h-[70px]">{animatedText}</p>
                 
+                <div className="pt-4">
                 {isAnimationComplete && expandedProof === proof.id && proof.song && (
                   <div className="flex justify-center">
                     <button
@@ -378,6 +379,7 @@ export default function Home() {
                     </Button>
                   </div>
                 )}
+                </div>
               </div>
             </div>
           )
