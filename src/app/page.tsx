@@ -40,18 +40,19 @@ export default function Home() {
 
   const UNLOCK_DELAY = 20000; // 20 seconds
 
-  const [expandedProof, setExpandedProof] = useState<string | null>(null);
+  const [expandedProofs, setExpandedProofs] = useState<string[]>([]);
   const [playingProof, setPlayingProof] = useState<string | null>(null);
-  const [animatedText, setAnimatedText] = useState('');
-  const [isAnimationComplete, setIsAnimationComplete] = useState(false);
+  const [animatedText, setAnimatedText] = useState<Record<string, string>>({});
+  const [isAnimationComplete, setIsAnimationComplete] = useState<Record<string, boolean>>({});
   const [unlockedUpTo, setUnlockedUpTo] = useState(1);
   const [animatingLock, setAnimatingLock] = useState<number | null>(null);
   const [unlockingAt, setUnlockingAt] = useState<number | null>(null);
   const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
+  const [lastExpanded, setLastExpanded] = useState<string | null>(null);
 
   const audioRefs = useRef<Record<string, HTMLAudioElement>>({});
   const fadeIntervals = useRef<Record<string, NodeJS.Timeout>>({});
-  const animationInterval = useRef<NodeJS.Timeout>();
+  const animationIntervals = useRef<Record<string, NodeJS.Timeout>>({});
 
 
   useEffect(() => {
@@ -97,59 +98,54 @@ export default function Home() {
     return () => {
       Object.values(audioRefs.current).forEach(audio => {
         audio.pause();
-        // It's tricky to remove specific event listeners without storing their reference,
-        // but for this component's lifecycle, pausing is the most critical part.
       });
       Object.values(fadeIntervals.current).forEach(clearInterval);
-      if(animationInterval.current) clearInterval(animationInterval.current);
+      Object.values(animationIntervals.current).forEach(clearInterval);
     };
   }, []); 
 
   // Effect for text animation and starting music
   useEffect(() => {
-    if (animationInterval.current) {
-      clearInterval(animationInterval.current);
+    if (!lastExpanded) return;
+
+    if (animationIntervals.current[lastExpanded]) {
+      clearInterval(animationIntervals.current[lastExpanded]);
     }
     
-    if (expandedProof) {
-      const expandedProofData = proofs.find(p => p.id === expandedProof);
-      if (!expandedProofData) return;
-      
-      // Autoplay music if available
-      if (expandedProofData.song && playingProof !== expandedProof) {
-        handlePlayPause({ stopPropagation: () => {} } as React.MouseEvent, expandedProof, true);
-      }
-
-      setIsAnimationComplete(false);
-      setAnimatedText('');
-
-      let charIndex = 0;
-      animationInterval.current = setInterval(() => {
-        if (charIndex < expandedProofData.longText.length) {
-          setAnimatedText(prev => prev + expandedProofData.longText.charAt(charIndex));
-          charIndex++;
-        } else {
-          clearInterval(animationInterval.current!);
-          setIsAnimationComplete(true);
-        }
-      }, 50); // Typing speed
-    } else {
-      setAnimatedText('');
-      setIsAnimationComplete(false);
+    const expandedProofData = proofs.find(p => p.id === lastExpanded);
+    if (!expandedProofData) return;
+    
+    // Autoplay music if available
+    if (expandedProofData.song && playingProof !== lastExpanded) {
+      handlePlayPause({ stopPropagation: () => {} } as React.MouseEvent, lastExpanded, true);
     }
 
+    setIsAnimationComplete(prev => ({...prev, [lastExpanded]: false}));
+    setAnimatedText(prev => ({...prev, [lastExpanded]: ''}));
+
+    let charIndex = 0;
+    animationIntervals.current[lastExpanded] = setInterval(() => {
+      if (charIndex < expandedProofData.longText.length) {
+        setAnimatedText(prev => ({...prev, [lastExpanded!]: (prev[lastExpanded!] || '') + expandedProofData.longText.charAt(charIndex)}));
+        charIndex++;
+      } else {
+        clearInterval(animationIntervals.current[lastExpanded!]!);
+        setIsAnimationComplete(prev => ({...prev, [lastExpanded!]: true}));
+      }
+    }, 50); // Typing speed
+
     return () => {
-      if (animationInterval.current) {
-        clearInterval(animationInterval.current);
+      if (animationIntervals.current[lastExpanded!]) {
+        clearInterval(animationIntervals.current[lastExpanded!]);
       }
     };
-  }, [expandedProof]);
+  }, [lastExpanded]);
 
   // Effect to start unlock timer when animation completes (for proofs without music)
   useEffect(() => {
-      if (!expandedProof || !isAnimationComplete) return;
+      if (!lastExpanded || !isAnimationComplete[lastExpanded]) return;
 
-      const proofIndex = proofs.findIndex(p => p.id === expandedProof);
+      const proofIndex = proofs.findIndex(p => p.id === lastExpanded);
       const proofData = proofs[proofIndex];
       const isLastProof = proofIndex >= proofs.length - 1;
 
@@ -158,9 +154,11 @@ export default function Home() {
       }
       
       // Start timer if animation is complete for a proof with no song
-      setUnlockingAt(Date.now() + UNLOCK_DELAY);
+      if(!unlockingAt){
+        setUnlockingAt(Date.now() + UNLOCK_DELAY);
+      }
 
-  }, [isAnimationComplete, expandedProof, unlockedUpTo, unlockingAt]);
+  }, [isAnimationComplete, lastExpanded, unlockedUpTo, unlockingAt]);
 
   // Effect for the unlock timer countdown
   useEffect(() => {
@@ -213,15 +211,14 @@ export default function Home() {
   
   const handleBoxClick = (proofId: string, proofIndex: number) => {
     const isLocked = proofIndex + 1 > unlockedUpTo;
-    if (isLocked) return;
+    if (isLocked || expandedProofs.includes(proofId)) return;
 
-    if (expandedProof !== proofId) {
-      if (playingProof) {
+    if (playingProof) {
         stopAndResetAudio(playingProof);
         setPlayingProof(null);
-      }
-      setExpandedProof(proofId);
     }
+    setExpandedProofs(prev => [...prev, proofId]);
+    setLastExpanded(proofId);
   };
 
   const handlePlayPause = (e: React.MouseEvent, proofId: string, isAutoplay: boolean = false) => {
@@ -288,6 +285,7 @@ export default function Home() {
     <main className="flex min-h-screen flex-col items-center justify-center bg-background p-8">
       <div className="flex flex-col space-y-4">
         {proofs.map((proof, index) => {
+          const isExpanded = expandedProofs.includes(proof.id);
           const isLocked = index + 1 > unlockedUpTo;
           const isAnimating = animatingLock === index + 1;
           // Show timer on the next locked proof if a timer is active
@@ -300,8 +298,8 @@ export default function Home() {
               className={cn(
                 'relative w-80 overflow-hidden rounded-lg border-4 border-foreground transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
                 {
-                  'h-auto': expandedProof === proof.id,
-                  'h-32': expandedProof !== proof.id,
+                  'h-auto': isExpanded,
+                  'h-32': !isExpanded,
                   'cursor-pointer bg-accent': !isLocked,
                   'cursor-not-allowed bg-muted': isLocked,
                 }
@@ -317,8 +315,8 @@ export default function Home() {
                 className={cn(
                   'relative w-full text-center text-3xl font-bold transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] p-4',
                   {
-                    'top-0 pt-8': expandedProof === proof.id,
-                    'top-1/2 -translate-y-1/2 p-0': expandedProof !== proof.id,
+                    'top-0 pt-8': isExpanded,
+                    'top-1/2 -translate-y-1/2 p-0': !isExpanded,
                     'text-accent-foreground': !isLocked,
                     'text-muted-foreground': isLocked,
                   }
@@ -339,23 +337,23 @@ export default function Home() {
                     )}
                   </div>
                 )}
-                 {(!isLocked && expandedProof !== proof.id) && proof.text}
-                 {(expandedProof === proof.id) && proof.text}
+                 {(!isLocked && !isExpanded) && proof.text}
+                 {(isExpanded) && proof.text}
               </div>
 
               <div
                 className={cn(
                   'flex flex-col justify-between p-4 text-center text-accent-foreground transition-opacity duration-200',
                   {
-                    'opacity-100 delay-200': expandedProof === proof.id,
-                    'opacity-0 delay-0 pointer-events-none': expandedProof !== proof.id,
+                    'opacity-100 delay-200': isExpanded,
+                    'opacity-0 delay-0 pointer-events-none': !isExpanded,
                   }
                 )}
               >
-                <p className="min-h-[70px] whitespace-pre-wrap">{animatedText}</p>
+                <p className="min-h-[70px] whitespace-pre-wrap">{animatedText[proof.id]}</p>
                 
                 <div className="pt-4">
-                {isAnimationComplete && expandedProof === proof.id && proof.song && (
+                {isAnimationComplete[proof.id] && isExpanded && proof.song && (
                   <div className="flex justify-center">
                     <button
                       onClick={(e) => handlePlayPause(e, proof.id)}
@@ -369,7 +367,7 @@ export default function Home() {
                     </button>
                   </div>
                 )}
-                {isAnimationComplete && expandedProof === proof.id && !proof.song && (
+                {isAnimationComplete[proof.id] && isExpanded && !proof.song && (
                   <div className="flex justify-center space-x-4">
                     <Button
                       onClick={(e) => handleYesNoClick(e, 'yes')}
