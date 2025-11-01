@@ -7,7 +7,7 @@ export default function Home() {
         {proofs.map((proof) => (
           <div
             key={proof}
-            className="flex h-24 w-64 items-center justify-center rounded-2xl border-2 border-foreground bg-accent text-2xl font-bold text-accent-foreground shadow-lg"
+            className="flex h-24 w-64 items-center justify-center rounded-2xl border-4 border-foreground bg-accent text-2xl font-bold text-accent-foreground shadow-[8px_8px_0_0_#000]"
             style={{
               fontFamily: "'Gaegu', cursive",
             }}
