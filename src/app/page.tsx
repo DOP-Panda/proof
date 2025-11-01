@@ -28,7 +28,7 @@ export default function Home() {
     {
       id: 'proof4',
       text: 'Proof 4',
-      song: 'https://storage.googleapis.com/studioprompt-public/Promise-Iclips-Nova.mp3',
+      song: '/music/sarakho.mp3',
       longText: "At the end, I just want to be honest about what I feel for you.\nI still love you — just the same way I did in the past.\nI don’t know what you think about me now, but I’m saying this because I don’t want to regret one day that I never told you.\nSo here it is… I have nothing more to say, except that I still love you.",
     },
     {
@@ -48,6 +48,8 @@ export default function Home() {
   const [animatingLock, setAnimatingLock] = useState<number | null>(null);
   const [unlockingAt, setUnlockingAt] = useState<number | null>(null);
   const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
+  const [musicFinishedProof, setMusicFinishedProof] = useState<string | null>(null);
+
 
   const audioRefs = useRef<Record<string, HTMLAudioElement>>({});
   const fadeIntervals = useRef<Record<string, NodeJS.Timeout>>({});
@@ -62,6 +64,7 @@ export default function Home() {
 
         audio.addEventListener('ended', () => {
           setPlayingProof(null);
+          setMusicFinishedProof(proof.id);
           audio.volume = 1; // Reset volume for next playback
         });
 
@@ -105,11 +108,12 @@ export default function Home() {
       
       // Autoplay music if available
       if (expandedProofData.song && playingProof !== expandedProof) {
-        handlePlayPause({ stopPropagation: () => {} } as React.MouseEvent, expandedProof);
+        handlePlayPause({ stopPropagation: () => {} } as React.MouseEvent, expandedProof, true);
       }
 
       setIsAnimationComplete(false);
       setAnimatedText('');
+      setMusicFinishedProof(null);
 
       let charIndex = 0;
       animationInterval.current = setInterval(() => {
@@ -133,15 +137,23 @@ export default function Home() {
     };
   }, [expandedProof]);
 
-  // Effect to start unlock timer when animation completes
+  // Effect to start unlock timer when music finishes or animation completes (for proofs without music)
   useEffect(() => {
-    if (isAnimationComplete && expandedProof) {
+      if (!expandedProof) return;
+
       const proofIndex = proofs.findIndex(p => p.id === expandedProof);
-      if (proofIndex + 2 > unlockedUpTo && !unlockingAt && proofIndex < proofs.length - 1) {
+      const proofData = proofs[proofIndex];
+      const isLastProof = proofIndex >= proofs.length - 1;
+
+      if (isLastProof || proofIndex + 2 > unlockedUpTo || unlockingAt) {
+          return;
+      }
+      
+      // Start timer if music finished, or if animation is complete for a proof with no song
+      if (musicFinishedProof === expandedProof || (isAnimationComplete && !proofData.song)) {
         setUnlockingAt(Date.now() + UNLOCK_DELAY);
       }
-    }
-  }, [isAnimationComplete, expandedProof, unlockedUpTo, unlockingAt]);
+  }, [musicFinishedProof, isAnimationComplete, expandedProof, unlockedUpTo, unlockingAt]);
 
   // Effect for the unlock timer countdown
   useEffect(() => {
@@ -212,11 +224,10 @@ export default function Home() {
         }
       }
       setExpandedProof(proofId);
-      // setPlayingProof(null); 
     }
   };
 
-  const handlePlayPause = (e: React.MouseEvent, proofId: string) => {
+  const handlePlayPause = (e: React.MouseEvent, proofId: string, isAutoplay: boolean = false) => {
     e.stopPropagation();
 
     const audio = audioRefs.current[proofId];
