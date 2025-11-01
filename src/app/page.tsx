@@ -9,7 +9,7 @@ export default function Home() {
     {
       id: 'proof1',
       text: 'Proof 1',
-      song: '/music/your-local-song.mp3',
+      song: '/promise.mp3',
     },
     {
       id: 'proof2',
@@ -129,7 +129,7 @@ export default function Home() {
                 'absolute top-24 bottom-4 left-4 right-4 flex flex-col justify-between p-4 text-center text-accent-foreground transition-opacity duration-200',
                 {
                   'opacity-100 delay-200': expandedProof === proof.id,
-                  'opacity-0 delay-0': expandedProof !== proof.id,
+                  'opacity-0 delay-0 pointer-events-none': expandedProof !== proof.id,
                 }
               )}
             >
