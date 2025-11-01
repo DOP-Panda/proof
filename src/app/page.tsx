@@ -40,6 +40,7 @@ export default function Home() {
   const [animatedText, setAnimatedText] = useState('');
   const [isAnimationComplete, setIsAnimationComplete] = useState(false);
   const [unlockedUpTo, setUnlockedUpTo] = useState(1);
+  const [animatingLock, setAnimatingLock] = useState<number | null>(null);
   const audioRefs = useRef<Record<string, HTMLAudioElement>>({});
   const fadeIntervals = useRef<Record<string, NodeJS.Timeout>>({});
   const animationInterval = useRef<NodeJS.Timeout>();
@@ -102,7 +103,14 @@ export default function Home() {
             } else {
                 clearInterval(animationInterval.current!);
                 setIsAnimationComplete(true);
-                setUnlockedUpTo(prev => Math.max(prev, proofIndex + 2));
+                const newUnlockedLevel = proofIndex + 2;
+                if (newUnlockedLevel > unlockedUpTo) {
+                    setAnimatingLock(proofIndex + 1);
+                    setTimeout(() => {
+                        setUnlockedUpTo(newUnlockedLevel);
+                        setAnimatingLock(null);
+                    }, 1500); // Duration of shake + break animation
+                }
             }
         }, 50); // Typing speed
     } else {
@@ -115,7 +123,7 @@ export default function Home() {
             clearInterval(animationInterval.current);
         }
     };
-}, [expandedProof]);
+}, [expandedProof, unlockedUpTo]);
 
   const stopAndResetAudio = (proofId: string) => {
     if (fadeIntervals.current[proofId]) {
@@ -208,6 +216,7 @@ export default function Home() {
       <div className="flex flex-col space-y-4">
         {proofs.map((proof, index) => {
           const isLocked = index + 1 > unlockedUpTo;
+          const isAnimating = animatingLock === index;
           return (
             <div
               key={proof.id}
@@ -239,7 +248,14 @@ export default function Home() {
                   }
                 )}
               >
-                {isLocked && <Lock className="inline-block h-8 w-8 mr-2" />}
+                {isLocked && (
+                  <Lock
+                    className={cn(
+                      'inline-block h-8 w-8 mr-2',
+                      isAnimating && 'animate-unlock'
+                    )}
+                  />
+                )}
                 {proof.text}
               </div>
 

@@ -86,3 +86,22 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+@layer utilities {
+  .animate-unlock {
+    animation: shake 0.8s, break-lock 0.7s 0.8s forwards;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0) rotate(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-4px) rotate(-5deg); }
+    20%, 40%, 60%, 80% { transform: translateX(4px) rotate(5deg); }
+  }
+
+  @keyframes break-lock {
+    0% { opacity: 1; transform: scale(1) rotate(0); }
+    25% { transform: scale(1.1) rotate(15deg); }
+    50% { transform: scale(1.1) rotate(-15deg); }
+    100% { opacity: 0; transform: scale(0) rotate(0); }
+  }
+}
