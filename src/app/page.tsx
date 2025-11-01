@@ -152,6 +152,9 @@ export default function Home() {
     // You can add any logic here for what happens when Yes or No is clicked.
   }
 
+  const cartoonButtonStyle =
+  'font-bold text-2xl border-4 border-foreground rounded-lg px-6 py-2 transition-transform transform hover:scale-105';
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background p-8">
       <div className="flex flex-col space-y-4">
@@ -214,13 +217,21 @@ export default function Home() {
                 <div className="flex justify-center space-x-4">
                   <Button
                     onClick={(e) => handleYesNoClick(e, 'yes')}
-                    className="bg-green-500 hover:bg-green-600 text-white"
+                    className={cn(
+                      cartoonButtonStyle,
+                      'bg-green-500 text-white hover:bg-green-600'
+                    )}
+                    style={{ boxShadow: '4px 4px 0px 0px hsl(var(--foreground))' }}
                   >
                     Yes
                   </Button>
                   <Button
                     onClick={(e) => handleYesNoClick(e, 'no')}
-                    className="bg-red-500 hover:bg-red-600 text-white"
+                     className={cn(
+                      cartoonButtonStyle,
+                      'bg-red-500 text-white hover:bg-red-600'
+                    )}
+                    style={{ boxShadow: '4px 4px 0px 0px hsl(var(--foreground))' }}
                   >
                     No
                   </Button>
