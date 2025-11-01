@@ -1,17 +1,89 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
+import { Play, Pause } from 'lucide-react';
 
 export default function Home() {
-  const proofs = ['proof1', 'proof2', 'proof3', 'proof4'];
-  const [expandedProof, setExpandedProof] = useState<string | null>(null);
+  const proofs = [
+    {
+      id: 'proof1',
+      text: 'Proof 1',
+      song: 'https://storage.googleapis.com/studioprompt-public/Promise-Iclips-Nova.mp3',
+    },
+    {
+      id: 'proof2',
+      text: 'Proof 2',
+      song: 'https://storage.googleapis.com/studioprompt-public/Promise-Iclips-Nova.mp3',
+    },
+    {
+      id: 'proof3',
+      text: 'Proof 3',
+      song: 'https://storage.googleapis.com/studioprompt-public/Promise-Iclips-Nova.mp3',
+    },
+    {
+      id: 'proof4',
+      text: 'Proof 4',
+      song: 'https://storage.googleapis.com/studioprompt-public/Promise-Iclips-Nova.mp3',
+    },
+  ];
 
-  const handleClick = (proof: string) => {
-    if (expandedProof === proof) {
+  const [expandedProof, setExpandedProof] = useState<string | null>(null);
+  const [playingProof, setPlayingProof] = useState<string | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  const audioRefs = useRef<{[key: string]: HTMLAudioElement}>({});
+
+  useEffect(() => {
+    proofs.forEach((proof) => {
+      if (!audioRefs.current[proof.id]) {
+        audioRefs.current[proof.id] = new Audio(proof.song);
+        audioRefs.current[proof.id].loop = true;
+      }
+    });
+
+    return () => {
+      // Cleanup audio on component unmount
+      Object.values(audioRefs.current).forEach((audio) => {
+        audio.pause();
+      });
+    };
+  }, [proofs]);
+
+  const handleBoxClick = (proofId: string) => {
+    if (expandedProof === proofId) {
+      // If collapsing the currently playing proof, stop the music.
+      if (playingProof === proofId && isPlaying) {
+        audioRefs.current[proofId].pause();
+        setIsPlaying(false);
+        setPlayingProof(null);
+      }
       setExpandedProof(null);
     } else {
-      setExpandedProof(proof);
+      setExpandedProof(proofId);
+    }
+  };
+
+  const handlePlayPause = (e: React.MouseEvent, proofId: string) => {
+    e.stopPropagation();
+
+    // If another track is playing, pause it.
+    if (playingProof && playingProof !== proofId) {
+      audioRefs.current[playingProof].pause();
+    }
+    
+    const targetAudio = audioRefs.current[proofId];
+    
+    if (playingProof === proofId && isPlaying) {
+      // Pause the current track
+      targetAudio.pause();
+      setIsPlaying(false);
+      setPlayingProof(null);
+    } else {
+      // Play the new track
+      targetAudio.play();
+      setIsPlaying(true);
+      setPlayingProof(proofId);
     }
   };
 
@@ -20,13 +92,13 @@ export default function Home() {
       <div className="flex flex-col space-y-4">
         {proofs.map((proof) => (
           <div
-            key={proof}
-            onClick={() => handleClick(proof)}
+            key={proof.id}
+            onClick={() => handleBoxClick(proof.id)}
             className={cn(
-              'relative w-80 cursor-pointer overflow-hidden rounded-lg border-4 border-foreground bg-accent transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
+              'w-80 cursor-pointer overflow-hidden rounded-lg border-4 border-foreground bg-accent transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
               {
-                'h-80': expandedProof === proof,
-                'h-32': expandedProof !== proof,
+                'h-80': expandedProof === proof.id,
+                'h-32': expandedProof !== proof.id,
               }
             )}
             style={{
@@ -36,22 +108,22 @@ export default function Home() {
           >
             <div
               className={cn(
-                'absolute w-full text-center text-3xl font-bold text-accent-foreground transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
+                'relative w-full text-center text-3xl font-bold text-accent-foreground transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
                 {
-                  'top-12': expandedProof === proof,
-                  'top-1/2 -translate-y-1/2': expandedProof !== proof,
+                  'top-8': expandedProof === proof.id,
+                  'top-1/2 -translate-y-1/2': expandedProof !== proof.id,
                 }
               )}
             >
-              {proof}
+              {proof.text}
             </div>
 
             <div
               className={cn(
                 'absolute top-24 left-0 right-0 p-4 pt-4 text-center text-accent-foreground transition-opacity duration-200',
                 {
-                  'opacity-100 delay-200': expandedProof === proof,
-                  'opacity-0': expandedProof !== proof,
+                  'opacity-100 delay-200': expandedProof === proof.id,
+                  'opacity-0 delay-0': expandedProof !== proof.id,
                 }
               )}
             >
@@ -59,6 +131,13 @@ export default function Home() {
                 Here is some placeholder text that appears when the box is
                 expanded. You can replace this with your own content.
               </p>
+              {expandedProof === proof.id && (
+                <div className="mt-4 flex justify-center">
+                    <button onClick={(e) => handlePlayPause(e, proof.id)} className="rounded-full bg-primary p-2 text-primary-foreground">
+                        {playingProof === proof.id && isPlaying ? <Pause size={24} /> : <Play size={24} />}
+                    </button>
+                </div>
+              )}
             </div>
           </div>
         ))}
