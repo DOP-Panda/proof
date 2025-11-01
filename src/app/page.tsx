@@ -48,12 +48,13 @@ export default function Home() {
           const fadeOutDuration = 3; // seconds
           if (audio.duration - audio.currentTime <= fadeOutDuration && !fadeIntervals.current[proof.id]) {
             const fadeOutInterval = setInterval(() => {
-              const remainingTime = audio.duration - audio.currentTime;
-              const newVolume = Math.max(0, remainingTime / fadeOutDuration);
-              audio.volume = newVolume;
-              if (newVolume <= 0) {
-                clearInterval(fadeOutInterval);
-                delete fadeIntervals.current[proof.id];
+              if (audio.duration - audio.currentTime > 0) {
+                const newVolume = Math.max(0, (audio.duration - audio.currentTime) / fadeOutDuration);
+                audio.volume = newVolume;
+              } else {
+                 audio.volume = 0;
+                 clearInterval(fadeOutInterval);
+                 delete fadeIntervals.current[proof.id];
               }
             }, 100);
             fadeIntervals.current[proof.id] = fadeOutInterval;
@@ -122,14 +123,17 @@ export default function Home() {
 
       // Fade in
       const fadeInDuration = 2; // seconds
+      const step = 0.1;
+      const intervalTime = (fadeInDuration * 1000 * step);
+
       const fadeInInterval = setInterval(() => {
-        const newVolume = Math.min(1, audio.volume + 0.1 / (fadeInDuration * 10));
+        const newVolume = Math.min(1, audio.volume + step);
         audio.volume = newVolume;
         if (newVolume >= 1) {
           clearInterval(fadeInInterval);
           delete fadeIntervals.current[proofId];
         }
-      }, 100);
+      }, intervalTime);
       fadeIntervals.current[proofId] = fadeInInterval;
     }
   };
