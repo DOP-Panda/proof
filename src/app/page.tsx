@@ -9,7 +9,7 @@ export default function Home() {
     {
       id: 'proof1',
       text: 'Proof 1',
-      song: 'https://storage.googleapis.com/studioprompt-public/Promise-Iclips-Nova.mp3',
+      song: '/music/your-local-song.mp3',
     },
     {
       id: 'proof2',
@@ -36,7 +36,7 @@ export default function Home() {
 
   useEffect(() => {
     proofs.forEach((proof) => {
-      if (!audioRefs.current[proof.id]) {
+      if (proof.song && !audioRefs.current[proof.id]) {
         audioRefs.current[proof.id] = new Audio(proof.song);
         audioRefs.current[proof.id].loop = true;
       }
@@ -54,7 +54,9 @@ export default function Home() {
     if (expandedProof === proofId) {
       // If collapsing the currently playing proof, stop the music.
       if (playingProof === proofId && isPlaying) {
-        audioRefs.current[proofId].pause();
+        if (audioRefs.current[proofId]) {
+          audioRefs.current[proofId].pause();
+        }
         setIsPlaying(false);
         setPlayingProof(null);
       }
@@ -67,9 +69,13 @@ export default function Home() {
   const handlePlayPause = (e: React.MouseEvent, proofId: string) => {
     e.stopPropagation();
 
+    if (!audioRefs.current[proofId]) return;
+
     // If another track is playing, pause it.
     if (playingProof && playingProof !== proofId) {
-      audioRefs.current[playingProof].pause();
+      if (audioRefs.current[playingProof]) {
+        audioRefs.current[playingProof].pause();
+      }
     }
 
     const targetAudio = audioRefs.current[proofId];
@@ -131,7 +137,7 @@ export default function Home() {
                 Here is some placeholder text that appears when the box is
                 expanded. You can replace this with your own content.
               </p>
-              {expandedProof === proof.id && (
+              {expandedProof === proof.id && proof.song && (
                 <div className="flex justify-center">
                   <button
                     onClick={(e) => handlePlayPause(e, proof.id)}
