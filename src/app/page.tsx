@@ -105,11 +105,13 @@ export default function Home() {
                 setIsAnimationComplete(true);
                 const newUnlockedLevel = proofIndex + 2;
                 if (newUnlockedLevel > unlockedUpTo) {
+                  setTimeout(() => {
                     setAnimatingLock(proofIndex + 1);
                     setTimeout(() => {
                         setUnlockedUpTo(newUnlockedLevel);
                         setAnimatingLock(null);
                     }, 1500); // Duration of shake + break animation
+                  }, 20000); // 20-second delay before unlocking
                 }
             }
         }, 50); // Typing speed
