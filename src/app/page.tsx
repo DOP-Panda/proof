@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
-import { Play, Pause } from 'lucide-react';
+import { Play, Pause, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function Home() {
@@ -39,6 +39,7 @@ export default function Home() {
   const [playingProof, setPlayingProof] = useState<string | null>(null);
   const [animatedText, setAnimatedText] = useState('');
   const [isAnimationComplete, setIsAnimationComplete] = useState(false);
+  const [unlockedUpTo, setUnlockedUpTo] = useState(1);
   const audioRefs = useRef<Record<string, HTMLAudioElement>>({});
   const fadeIntervals = useRef<Record<string, NodeJS.Timeout>>({});
   const animationInterval = useRef<NodeJS.Timeout>();
@@ -57,7 +58,7 @@ export default function Home() {
 
         audio.addEventListener('timeupdate', () => {
           const fadeOutDuration = 3; // seconds
-          if (audio.duration - audio.currentTime <= fadeOutDuration && !fadeIntervals.current[proof.id]) {
+          if (audio.duration > 0 && audio.duration - audio.currentTime <= fadeOutDuration && !fadeIntervals.current[proof.id]) {
             const fadeOutInterval = setInterval(() => {
               if (audio.duration > 0 && audio.duration - audio.currentTime > 0) {
                 const newVolume = Math.max(0, (audio.duration - audio.currentTime) / fadeOutDuration);
@@ -127,7 +128,10 @@ export default function Home() {
     }
   };
   
-  const handleBoxClick = (proofId: string) => {
+  const handleBoxClick = (proofId: string, proofIndex: number) => {
+    const isLocked = proofIndex + 1 > unlockedUpTo;
+    if (isLocked) return;
+
     if (expandedProof === proofId) {
       setExpandedProof(null);
       if (playingProof === proofId) {
@@ -144,6 +148,7 @@ export default function Home() {
       }
       setExpandedProof(proofId);
       setPlayingProof(null); 
+      setUnlockedUpTo(prev => Math.max(prev, proofIndex + 2));
     }
   };
 
@@ -200,86 +205,96 @@ export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background p-8">
       <div className="flex flex-col space-y-4">
-        {proofs.map((proof) => (
-          <div
-            key={proof.id}
-            onClick={() => handleBoxClick(proof.id)}
-            className={cn(
-              'relative w-80 cursor-pointer overflow-hidden rounded-lg border-4 border-foreground bg-accent transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
-              {
-                'h-80': expandedProof === proof.id,
-                'h-32': expandedProof !== proof.id,
-              }
-            )}
-            style={{
-              fontFamily: "'Gaegu', cursive",
-              boxShadow: '4px 4px 0px 0px hsl(var(--foreground))',
-            }}
-          >
+        {proofs.map((proof, index) => {
+          const isLocked = index + 1 > unlockedUpTo;
+          return (
             <div
+              key={proof.id}
+              onClick={() => handleBoxClick(proof.id, index)}
               className={cn(
-                'relative w-full text-center text-3xl font-bold text-accent-foreground transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
+                'relative w-80 overflow-hidden rounded-lg border-4 border-foreground transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
                 {
-                  'top-8': expandedProof === proof.id,
-                  'top-1/2 -translate-y-1/2': expandedProof !== proof.id,
+                  'h-80': expandedProof === proof.id,
+                  'h-32': expandedProof !== proof.id,
+                  'cursor-pointer bg-accent': !isLocked,
+                  'cursor-not-allowed bg-muted': isLocked,
                 }
               )}
+              style={{
+                fontFamily: "'Gaegu', cursive",
+                boxShadow: isLocked
+                  ? 'none'
+                  : '4px 4px 0px 0px hsl(var(--foreground))',
+              }}
             >
-              {proof.text}
-            </div>
+              <div
+                className={cn(
+                  'relative w-full text-center text-3xl font-bold transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
+                  {
+                    'top-8': expandedProof === proof.id,
+                    'top-1/2 -translate-y-1/2': expandedProof !== proof.id,
+                    'text-accent-foreground': !isLocked,
+                    'text-muted-foreground': isLocked,
+                  }
+                )}
+              >
+                {isLocked && <Lock className="inline-block h-8 w-8 mr-2" />}
+                {proof.text}
+              </div>
 
-            <div
-              className={cn(
-                'absolute top-24 bottom-4 left-4 right-4 flex flex-col justify-between p-4 text-center text-accent-foreground transition-opacity duration-200',
-                {
-                  'opacity-100 delay-200': expandedProof === proof.id,
-                  'opacity-0 delay-0 pointer-events-none': expandedProof !== proof.id,
-                }
-              )}
-            >
-              <p className="h-[70px]">{animatedText}</p>
-              
-              {isAnimationComplete && expandedProof === proof.id && proof.song && (
-                <div className="flex justify-center">
-                  <button
-                    onClick={(e) => handlePlayPause(e, proof.id)}
-                    className="rounded-full bg-primary p-2 text-primary-foreground"
-                  >
-                    {playingProof === proof.id ? (
-                      <Pause size={24} />
-                    ) : (
-                      <Play size={24} />
-                    )}
-                  </button>
-                </div>
-              )}
-              {isAnimationComplete && expandedProof === proof.id && !proof.song && (
-                <div className="flex justify-center space-x-4">
-                  <Button
-                    onClick={(e) => handleYesNoClick(e, 'yes')}
-                    className={cn(
-                      cartoonButtonStyle,
-                      'bg-green-500 text-white hover:bg-green-600'
-                    )}
-                    style={{ boxShadow: '4px 4px 0px 0px hsl(var(--foreground))' }}
-                  >
-                    Yes
-                  </Button>
-                  <Button
-                    onClick={(e) => handleYesNoClick(e, 'no')}
-                     className={cn(
-                      cartoonButtonStyle,
-                      'bg-red-500 text-white hover:bg-red-600'
-                    )}
-                    style={{ boxShadow: '4px 4px 0px 0px hsl(var(--foreground))' }}
-                  >
-                    No
-                  </Button>
-                </div>
-              )}
+              <div
+                className={cn(
+                  'absolute top-24 bottom-4 left-4 right-4 flex flex-col justify-between p-4 text-center text-accent-foreground transition-opacity duration-200',
+                  {
+                    'opacity-100 delay-200': expandedProof === proof.id,
+                    'opacity-0 delay-0 pointer-events-none': expandedProof !== proof.id,
+                  }
+                )}
+              >
+                <p className="h-[70px]">{animatedText}</p>
+                
+                {isAnimationComplete && expandedProof === proof.id && proof.song && (
+                  <div className="flex justify-center">
+                    <button
+                      onClick={(e) => handlePlayPause(e, proof.id)}
+                      className="rounded-full bg-primary p-2 text-primary-foreground"
+                    >
+                      {playingProof === proof.id ? (
+                        <Pause size={24} />
+                      ) : (
+                        <Play size={24} />
+                      )}
+                    </button>
+                  </div>
+                )}
+                {isAnimationComplete && expandedProof === proof.id && !proof.song && (
+                  <div className="flex justify-center space-x-4">
+                    <Button
+                      onClick={(e) => handleYesNoClick(e, 'yes')}
+                      className={cn(
+                        cartoonButtonStyle,
+                        'bg-green-500 text-white hover:bg-green-600'
+                      )}
+                      style={{ boxShadow: '4px 4px 0px 0px hsl(var(--foreground))' }}
+                    >
+                      Yes
+                    </Button>
+                    <Button
+                      onClick={(e) => handleYesNoClick(e, 'no')}
+                       className={cn(
+                        cartoonButtonStyle,
+                        'bg-red-500 text-white hover:bg-red-600'
+                      )}
+                      style={{ boxShadow: '4px 4px 0px 0px hsl(var(--foreground))' }}
+                    >
+                      No
+                    </Button>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </main>
   );
