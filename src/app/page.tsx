@@ -90,6 +90,7 @@ export default function Home() {
     }
     
     if (expandedProof) {
+        const proofIndex = proofs.findIndex(p => p.id === expandedProof);
         setIsAnimationComplete(false);
         setAnimatedText('');
 
@@ -101,6 +102,7 @@ export default function Home() {
             } else {
                 clearInterval(animationInterval.current!);
                 setIsAnimationComplete(true);
+                setUnlockedUpTo(prev => Math.max(prev, proofIndex + 2));
             }
         }, 50); // Typing speed
     } else {
@@ -148,7 +150,6 @@ export default function Home() {
       }
       setExpandedProof(proofId);
       setPlayingProof(null); 
-      setUnlockedUpTo(prev => Math.max(prev, proofIndex + 2));
     }
   };
 
