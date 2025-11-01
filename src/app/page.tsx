@@ -23,7 +23,7 @@ export default function Home() {
       id: 'proof3',
       text: 'Proof 3',
       song: 'https://storage.googleapis.com/studioprompt-public/Promise-Iclips-Nova.mp3',
-      longText: "Content for the third proof goes here. Customize it as you wish.",
+      longText: "Do you know why I chose you, not because it was easy, but because even if I lost everything in the process, loving you would still be worth it.that’s what love means to me.",
     },
     {
       id: 'proof4',
@@ -141,7 +141,7 @@ export default function Home() {
         setUnlockingAt(Date.now() + UNLOCK_DELAY);
       }
     }
-  }, [isAnimationComplete, expandedProof, unlockedUpTo, unlockingAt, proofs]);
+  }, [isAnimationComplete, expandedProof, unlockedUpTo, unlockingAt]);
 
   // Effect for the unlock timer countdown
   useEffect(() => {
@@ -175,7 +175,7 @@ export default function Home() {
         clearInterval(timerInterval);
       }
     };
-  }, [unlockingAt, expandedProof, proofs]);
+  }, [unlockingAt]);
 
 
   const stopAndResetAudio = (proofId: string) => {
