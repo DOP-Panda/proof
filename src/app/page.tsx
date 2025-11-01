@@ -34,8 +34,6 @@ export default function Home() {
   ];
 
   const fullText = "Here is some placeholder text that appears when the box is expanded. You can replace this with your own content.";
-  const sentences = fullText.match(/[^.!?]+[.!?]+/g) || [fullText];
-
 
   const [expandedProof, setExpandedProof] = useState<string | null>(null);
   const [playingProof, setPlayingProof] = useState<string | null>(null);
@@ -43,7 +41,7 @@ export default function Home() {
   const [isAnimationComplete, setIsAnimationComplete] = useState(false);
   const audioRefs = useRef<Record<string, HTMLAudioElement>>({});
   const fadeIntervals = useRef<Record<string, NodeJS.Timeout>>({});
-  const animationTimeout = useRef<NodeJS.Timeout>();
+  const animationInterval = useRef<NodeJS.Timeout>();
 
 
   useEffect(() => {
@@ -81,38 +79,37 @@ export default function Home() {
         audio.pause();
       });
       Object.values(fadeIntervals.current).forEach(clearInterval);
-      if(animationTimeout.current) clearTimeout(animationTimeout.current);
+      if(animationInterval.current) clearInterval(animationInterval.current);
     };
   }, []);
 
   useEffect(() => {
-    if (animationTimeout.current) {
-        clearTimeout(animationTimeout.current);
+    if (animationInterval.current) {
+        clearInterval(animationInterval.current);
     }
     
     if (expandedProof) {
         setIsAnimationComplete(false);
         setAnimatedText('');
 
-        let currentSentenceIndex = 0;
-        const animate = () => {
-            if (currentSentenceIndex < sentences.length) {
-                setAnimatedText(prev => prev + sentences[currentSentenceIndex]);
-                currentSentenceIndex++;
-                animationTimeout.current = setTimeout(animate, 500); // Delay between sentences
+        let charIndex = 0;
+        animationInterval.current = setInterval(() => {
+            if (charIndex < fullText.length) {
+                setAnimatedText(prev => prev + fullText.charAt(charIndex));
+                charIndex++;
             } else {
+                clearInterval(animationInterval.current!);
                 setIsAnimationComplete(true);
             }
-        };
-        animationTimeout.current = setTimeout(animate, 300); // Initial delay
+        }, 50); // Typing speed
     } else {
         setAnimatedText('');
         setIsAnimationComplete(false);
     }
 
     return () => {
-        if (animationTimeout.current) {
-            clearTimeout(animationTimeout.current);
+        if (animationInterval.current) {
+            clearInterval(animationInterval.current);
         }
     };
 }, [expandedProof]);
