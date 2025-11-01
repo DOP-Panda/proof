@@ -242,8 +242,8 @@ export default function Home() {
         setPlayingProof(null);
     }
     
-    // Set all other proofs to collapsed, only expand the current one
-    setExpandedProofs([proofId]);
+    // Keep previously opened proofs open
+    setExpandedProofs(prev => [...prev, proofId]);
     setLastExpanded(proofId);
   };
 
