@@ -1,20 +1,34 @@
 'use client';
 
+import { useState } from 'react';
+import { cn } from '@/lib/utils';
+
 export default function Home() {
   const proofs = ['proof1', 'proof2', 'proof3', 'proof4'];
+  const [expandedProof, setExpandedProof] = useState<string | null>(null);
 
   const handleClick = (proof: string) => {
-    alert(`You clicked on ${proof}!`);
+    if (expandedProof === proof) {
+      setExpandedProof(null);
+    } else {
+      setExpandedProof(proof);
+    }
   };
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background p-8">
-      <div className="flex flex-col space-y-4">
+      <div className="relative flex flex-col space-y-4">
         {proofs.map(proof => (
           <div
             key={proof}
             onClick={() => handleClick(proof)}
-            className="flex h-24 w-64 cursor-pointer items-center justify-center rounded-lg border-4 border-foreground bg-accent text-3xl font-bold text-accent-foreground transition-transform hover:scale-105 active:scale-100"
+            className={cn(
+              'flex h-24 w-64 cursor-pointer items-center justify-center rounded-lg border-4 border-foreground bg-accent text-3xl font-bold text-accent-foreground transition-all duration-300 ease-in-out',
+              {
+                'absolute z-10 h-64': expandedProof === proof,
+                'hover:scale-105 active:scale-100': expandedProof !== proof,
+              }
+            )}
             style={{
               fontFamily: "'Gaegu', cursive",
               boxShadow: '4px 4px 0px 0px hsl(var(--foreground))',
