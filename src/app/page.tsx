@@ -11,29 +11,33 @@ export default function Home() {
       id: 'proof1',
       text: 'Proof 1',
       song: '/music/promise.mp3',
+      longText: "Here is the content for the first proof. You can edit this text.",
     },
     {
       id: 'proof2',
       text: 'Proof 2',
       song: '/music/tumtak.mp3',
+      longText: "This is the text for the second proof. It will appear with a typing animation.",
     },
     {
       id: 'proof3',
       text: 'Proof 3',
       song: 'https://storage.googleapis.com/studioprompt-public/Promise-Iclips-Nova.mp3',
+      longText: "Content for the third proof goes here. Customize it as you wish.",
     },
     {
       id: 'proof4',
       text: 'Proof 4',
       song: 'https://storage.googleapis.com/studioprompt-public/Promise-Iclips-Nova.mp3',
+      longText: "Fourth proof's descriptive text. The animation will type this out letter by letter.",
     },
     {
       id: 'proof5',
       text: 'Proof 5',
+      longText: "This is the final proof. It has Yes/No buttons instead of a song.",
     },
   ];
 
-  const fullText = "Here is some placeholder text that appears when the box is expanded. You can replace this with your own content.";
   const UNLOCK_DELAY = 20000; // 20 seconds
 
   const [expandedProof, setExpandedProof] = useState<string | null>(null);
@@ -96,13 +100,16 @@ export default function Home() {
     }
     
     if (expandedProof) {
+      const expandedProofData = proofs.find(p => p.id === expandedProof);
+      if (!expandedProofData) return;
+
       setIsAnimationComplete(false);
       setAnimatedText('');
 
       let charIndex = 0;
       animationInterval.current = setInterval(() => {
-        if (charIndex < fullText.length) {
-          setAnimatedText(prev => prev + fullText.charAt(charIndex));
+        if (charIndex < expandedProofData.longText.length) {
+          setAnimatedText(prev => prev + expandedProofData.longText.charAt(charIndex));
           charIndex++;
         } else {
           clearInterval(animationInterval.current!);
@@ -129,7 +136,7 @@ export default function Home() {
         setUnlockingAt(Date.now() + UNLOCK_DELAY);
       }
     }
-  }, [isAnimationComplete, expandedProof, proofs, unlockedUpTo, unlockingAt]);
+  }, [isAnimationComplete, expandedProof, unlockedUpTo, unlockingAt]);
 
   // Effect for the unlock timer countdown
   useEffect(() => {
@@ -145,7 +152,7 @@ export default function Home() {
           const proofIndex = proofs.findIndex(p => p.id === expandedProof);
           const newUnlockedLevel = proofIndex + 2;
           
-          setAnimatingLock(newUnlockedLevel - 1);
+          setAnimatingLock(newUnlockedLevel -1);
           setTimeout(() => {
               setUnlockedUpTo(newUnlockedLevel);
               setAnimatingLock(null);
@@ -163,7 +170,7 @@ export default function Home() {
         clearInterval(timerInterval);
       }
     };
-  }, [unlockingAt, expandedProof, proofs]);
+  }, [unlockingAt, expandedProof]);
 
 
   const stopAndResetAudio = (proofId: string) => {
@@ -331,7 +338,7 @@ export default function Home() {
                   }
                 )}
               >
-                <p className="h-[70px]">{animatedText}</p>
+                <p className="h-[70px] overflow-y-auto">{animatedText}</p>
                 
                 {isAnimationComplete && expandedProof === proof.id && proof.song && (
                   <div className="flex justify-center">
