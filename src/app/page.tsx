@@ -123,7 +123,7 @@ export default function Home() {
             clearInterval(animationInterval.current);
         }
     };
-}, [expandedProof, unlockedUpTo]);
+}, [expandedProof]);
 
   const stopAndResetAudio = (proofId: string) => {
     if (fadeIntervals.current[proofId]) {
