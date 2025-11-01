@@ -33,47 +33,47 @@ export default function Home() {
   const audioRefs = useRef<Record<string, HTMLAudioElement>>({});
 
   useEffect(() => {
-    // Pre-create audio elements and store them in the ref
+    // Initialize audio elements for each proof that has a song.
     proofs.forEach(proof => {
-      if (proof.song) {
+      if (proof.song && !audioRefs.current[proof.id]) {
         const audio = new Audio(proof.song);
         audio.loop = true;
         audioRefs.current[proof.id] = audio;
       }
     });
 
-    // Cleanup function to pause all audio when the component unmounts
+    // Cleanup function to pause all audio when the component unmounts.
     return () => {
       Object.values(audioRefs.current).forEach(audio => {
         audio.pause();
       });
     };
+    // The empty dependency array ensures this effect runs only once on mount.
   }, []);
 
   const handleBoxClick = (proofId: string) => {
     if (expandedProof === proofId) {
-      // If the clicked box is already expanded, collapse it
+      // If the clicked box is already expanded, collapse it.
       setExpandedProof(null);
-      // Also stop the music if it was playing in this box
+      // Also stop the music if it was playing in this box.
       if (playingProof === proofId) {
         audioRefs.current[proofId]?.pause();
         setPlayingProof(null);
       }
     } else {
-      // If another box is playing, stop it
+      // If another box is playing, stop it.
       if (playingProof) {
         audioRefs.current[playingProof]?.pause();
       }
-      // Expand the new box and reset the currently playing song
+      // Expand the new box and reset the currently playing song.
       setExpandedProof(proofId);
-      setPlayingProof(null); 
+      setPlayingProof(null);
     }
   };
 
   const handlePlayPause = (e: React.MouseEvent, proofId: string) => {
-    e.stopPropagation();
+    e.stopPropagation(); // Prevent the box from collapsing.
 
-    // The audio element for the clicked proof
     const audio = audioRefs.current[proofId];
     if (!audio) return;
 
@@ -85,11 +85,11 @@ export default function Home() {
     }
     
     if (isCurrentlyPlaying) {
-      // If the current song is playing, pause it
+      // If the current song is playing, pause it.
       audio.pause();
       setPlayingProof(null);
     } else {
-      // Otherwise, play the new song
+      // Otherwise, play the new song.
       audio.play().catch(error => console.error("Audio playback failed:", error));
       setPlayingProof(proofId);
     }
