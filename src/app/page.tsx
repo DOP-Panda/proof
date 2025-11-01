@@ -9,7 +9,7 @@ export default function Home() {
     {
       id: 'proof1',
       text: 'Proof 1',
-      song: '/promise.mp3',
+      song: '/music/promise.mp3',
     },
     {
       id: 'proof2',
