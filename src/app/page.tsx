@@ -31,58 +31,81 @@ export default function Home() {
   const [expandedProof, setExpandedProof] = useState<string | null>(null);
   const [playingProof, setPlayingProof] = useState<string | null>(null);
   const audioRefs = useRef<Record<string, HTMLAudioElement>>({});
+  const fadeOutIntervals = useRef<Record<string, NodeJS.Timeout>>({});
 
   useEffect(() => {
-    // This effect runs only once on the client after the component mounts.
     proofs.forEach(proof => {
       if (proof.song) {
-        // We create the audio elements here and store them in a ref.
-        audioRefs.current[proof.id] = new Audio(proof.song);
+        const audio = new Audio(proof.song);
+        audioRefs.current[proof.id] = audio;
+
+        audio.addEventListener('ended', () => {
+          setPlayingProof(null);
+          audio.volume = 1; // Reset volume for next playback
+        });
+
+        audio.addEventListener('timeupdate', () => {
+          const fadeOutDuration = 3; // seconds
+          if (audio.duration - audio.currentTime <= fadeOutDuration) {
+            const remainingTime = audio.duration - audio.currentTime;
+            audio.volume = Math.max(0, remainingTime / fadeOutDuration);
+          }
+        });
       }
     });
 
-    // Cleanup function to pause any playing audio when the component unmounts.
     return () => {
       Object.values(audioRefs.current).forEach(audio => {
         audio.pause();
       });
+      Object.values(fadeOutIntervals.current).forEach(clearInterval);
     };
-  }, []); // Empty dependency array ensures this runs only once.
+  }, []);
 
+  const stopAndResetAudio = (proofId: string) => {
+    const audio = audioRefs.current[proofId];
+    if (audio) {
+      audio.pause();
+      audio.currentTime = 0;
+      audio.volume = 1; // Reset volume immediately
+    }
+    if (fadeOutIntervals.current[proofId]) {
+      clearInterval(fadeOutIntervals.current[proofId]);
+      delete fadeOutIntervals.current[proofId];
+    }
+  };
+  
   const handleBoxClick = (proofId: string) => {
     if (expandedProof === proofId) {
       setExpandedProof(null);
       if (playingProof === proofId) {
-        audioRefs.current[proofId]?.pause();
+        stopAndResetAudio(proofId);
         setPlayingProof(null);
       }
     } else {
-      // Pause currently playing song before expanding a new one.
       if (playingProof) {
-        audioRefs.current[playingProof]?.pause();
+        stopAndResetAudio(playingProof);
       }
       setExpandedProof(proofId);
-      setPlayingProof(null); // Reset playing proof when expanding a new box
+      setPlayingProof(null); 
     }
   };
 
   const handlePlayPause = (e: React.MouseEvent, proofId: string) => {
-    e.stopPropagation(); // Prevent the box from collapsing when clicking the button
+    e.stopPropagation();
 
     const audio = audioRefs.current[proofId];
     if (!audio) return;
 
     if (playingProof === proofId) {
-      // If the clicked proof is currently playing, pause it.
-      audio.pause();
+      stopAndResetAudio(proofId);
       setPlayingProof(null);
     } else {
-      // If another proof is playing, pause it first.
       if (playingProof && audioRefs.current[playingProof]) {
-        audioRefs.current[playingProof].pause();
+        stopAndResetAudio(playingProof);
       }
       
-      // Play the new proof.
+      audio.volume = 1;
       audio.play().catch(error => {
         console.error("Audio playback failed:", error);
       });
