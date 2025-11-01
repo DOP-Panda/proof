@@ -104,7 +104,7 @@ export default function Home() {
       if (!expandedProofData) return;
       
       // Autoplay music if available
-      if (expandedProofData.song && playingProof !== expandedProof) {
+      if (expandedProofData.song) {
         handlePlayPause({ stopPropagation: () => {} } as React.MouseEvent, expandedProof);
       }
 
@@ -131,7 +131,7 @@ export default function Home() {
         clearInterval(animationInterval.current);
       }
     };
-  }, [expandedProof, playingProof]);
+  }, [expandedProof]);
 
   // Effect to start unlock timer when animation completes
   useEffect(() => {
