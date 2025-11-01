@@ -49,6 +49,9 @@ export default function Home() {
   const [unlockingAt, setUnlockingAt] = useState<number | null>(null);
   const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
   const [lastExpanded, setLastExpanded] = useState<string | null>(null);
+  const [finalMessage, setFinalMessage] = useState<string | null>(null);
+  const [showFinalMessageBox, setShowFinalMessageBox] = useState(false);
+  const [animatedFinalMessage, setAnimatedFinalMessage] = useState('');
 
   const audioRefs = useRef<Record<string, HTMLAudioElement>>({});
   const fadeIntervals = useRef<Record<string, NodeJS.Timeout>>({});
@@ -194,6 +197,26 @@ export default function Home() {
       }
     };
   }, [unlockingAt, unlockedUpTo]);
+  
+    // Effect for the final message animation
+  useEffect(() => {
+    if (!finalMessage) return;
+
+    setShowFinalMessageBox(true);
+    setAnimatedFinalMessage('');
+
+    let charIndex = 0;
+    const finalMessageInterval = setInterval(() => {
+      if (charIndex < finalMessage.length) {
+        setAnimatedFinalMessage(prev => prev + finalMessage.charAt(charIndex));
+        charIndex++;
+      } else {
+        clearInterval(finalMessageInterval);
+      }
+    }, 50); // Typing speed
+
+    return () => clearInterval(finalMessageInterval);
+  }, [finalMessage]);
 
 
   const stopAndResetAudio = (proofId: string) => {
@@ -213,11 +236,14 @@ export default function Home() {
     const isLocked = proofIndex + 1 > unlockedUpTo;
     if (isLocked || expandedProofs.includes(proofId)) return;
 
-    if (playingProof) {
+    // Stop currently playing music if a new box is clicked
+    if (playingProof && playingProof !== proofId) {
         stopAndResetAudio(playingProof);
         setPlayingProof(null);
     }
-    setExpandedProofs(prev => [...prev, proofId]);
+    
+    // Set all other proofs to collapsed, only expand the current one
+    setExpandedProofs([proofId]);
     setLastExpanded(proofId);
   };
 
@@ -264,8 +290,11 @@ export default function Home() {
 
   const handleYesNoClick = (e: React.MouseEvent, answer: 'yes' | 'no') => {
     e.stopPropagation();
-    console.log(`You clicked ${answer}`);
-    // You can add any logic here for what happens when Yes or No is clicked.
+    if (answer === 'yes') {
+      setFinalMessage("So, let’s plan a time to meet. I’m waiting to see you.");
+    } else {
+      setFinalMessage("thak you for your conformation.");
+    }
   }
 
   const cartoonButtonStyle =
@@ -396,6 +425,27 @@ export default function Home() {
             </div>
           )
         })}
+
+        {showFinalMessageBox && (
+            <div
+              className={cn(
+                'relative w-80 overflow-hidden rounded-lg border-4 border-foreground transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] h-auto bg-accent'
+              )}
+              style={{
+                fontFamily: "'Gaegu', cursive",
+                boxShadow: '4px 4px 0px 0px hsl(var(--foreground))',
+              }}
+            >
+              <div
+                className={cn(
+                  'flex flex-col justify-between p-4 text-center text-accent-foreground transition-opacity duration-200 opacity-100 delay-200'
+                )}
+              >
+                <p className="min-h-[70px] whitespace-pre-wrap text-3xl font-bold">{animatedFinalMessage}</p>
+              </div>
+            </div>
+          )}
+
       </div>
     </main>
   );
