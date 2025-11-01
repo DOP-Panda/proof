@@ -14,7 +14,7 @@ export default function Home() {
     {
       id: 'proof2',
       text: 'Proof 2',
-      song: 'https://storage.googleapis.com/studioprompt-public/Promise-Iclips-Nova.mp3',
+      song: '/music/tumtak.mp3',
     },
     {
       id: 'proof3',
@@ -24,6 +24,11 @@ export default function Home() {
     {
       id: 'proof4',
       text: 'Proof 4',
+      song: 'https://storage.googleapis.com/studioprompt-public/Promise-Iclips-Nova.mp3',
+    },
+    {
+      id: 'proof5',
+      text: 'Proof 5',
       song: 'https://storage.googleapis.com/studioprompt-public/Promise-Iclips-Nova.mp3',
     },
   ];
@@ -123,10 +128,13 @@ export default function Home() {
 
       // Fade in
       const fadeInDuration = 2; // seconds
-      const step = 0.1;
+      const step = 0.05;
       const intervalTime = (fadeInDuration * 1000 * step);
 
-      const fadeInInterval = setInterval(() => {
+      let fadeInInterval = fadeIntervals.current[proofId];
+      if (fadeInInterval) clearInterval(fadeInInterval);
+
+      fadeInInterval = setInterval(() => {
         const newVolume = Math.min(1, audio.volume + step);
         audio.volume = newVolume;
         if (newVolume >= 1) {
