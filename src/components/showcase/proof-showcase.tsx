@@ -27,14 +27,14 @@ export function ProofShowcase({ proofs }: ProofShowcaseProps) {
             <div key={index} className="w-full max-w-2xl">
               <div className="text-center text-sm font-mono text-muted-foreground mb-1">Margin</div>
               <div 
-                className="bg-accent/30 p-4 rounded-xl"
+                className="bg-secondary p-4 rounded-xl"
                 style={{ margin: '1rem' }}
               >
                 <div className="text-center text-sm font-mono text-muted-foreground mb-1">Border</div>
-                <div className="bg-card border-4 border-dashed border-primary rounded-lg">
+                <div className="bg-primary/20 border-4 border-primary rounded-lg">
                   <div className="text-center text-sm font-mono text-muted-foreground mt-1">Padding</div>
                   <div className="p-6">
-                    <div className="bg-background/50 p-6 rounded-md shadow-inner">
+                    <div className="bg-card p-6 rounded-md shadow-inner">
                       <div className="text-center text-sm font-mono text-muted-foreground mb-2">Content</div>
                       <h2 className="text-xl font-bold text-foreground mb-2">{proof.title}</h2>
                       <p className="text-base text-muted-foreground leading-relaxed">
