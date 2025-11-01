@@ -17,24 +17,24 @@ export default function Home() {
       id: 'proof2',
       text: 'Proof 2',
       song: '/music/tumtak.mp3',
-      longText: "A few days ago, you asked me how you could believe that I still love you.\nThe answer is simple — during Durga Puja 2024, we clicked a photo together, and I added the song “Tum Tak.”\nBecause everything in my world revolves around you… how could it ever become “Dusra Tak” instead of “Tum Tak”?",
+      longText: "_A few days ago, you asked me how you could believe that I still love you.\nThe answer is simple — during Durga Puja 2024, we clicked a photo together, and I added the song “Tum Tak.”\nBecause everything in my world revolves around you… how could it ever become “Dusra Tak” instead of “Tum Tak”?",
     },
     {
       id: 'proof3',
       text: 'Proof 3',
       song: '/music/promise.mp3',
-      longText: "Do you know why I chose you, not because it was easy, but because even if I lost everything in the process, loving you would still be worth it.that’s what love means to me.",
+      longText: "_Do you know why I chose you, not because it was easy, but because even if I lost everything in the process, loving you would still be worth it.that’s what love means to me.",
     },
     {
       id: 'proof4',
       text: 'Proof 4',
       song: '/music/sarakho.mp3',
-      longText: "At the end, I just want to be honest about what I feel for you.\nI still love you — just the same way I did in the past.\nI don’t know what you think about me now, but I’m saying this because I don’t want to regret one day that I never told you.\nSo here it is… I have nothing more to say, except that I still love you.",
+      longText: "_At the end, I just want to be honest about what I feel for you.\nI still love you — just the same way I did in the past.\nI don’t know what you think about me now, but I’m saying this because I don’t want to regret one day that I never told you.\nSo here it is… I have nothing more to say, except that I still love you.",
     },
     {
       id: 'proof5',
       text: 'Proof 5',
-      longText: "This is the final proof. It has Yes/No buttons instead of a song.",
+      longText: "After all this time, after all the silence… I still carry you in my heart.\nTell me honestly — do you still feel the same, even a little?",
     },
   ];
 
